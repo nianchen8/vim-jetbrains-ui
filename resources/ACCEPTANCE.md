@@ -1,4 +1,4 @@
-# 0.1.0 acceptance record
+# 0.2.0 acceptance record
 
 ## Environment
 
@@ -7,7 +7,11 @@
 - Python: 3.14.10
 - uv: 0.13.8
 - Platform: Arch Linux
-- Active profiles: `vim-cpp-modern`, `python-enhanced`
+- Node.js: 24.22.3 LTS
+- clangd: 23.1.5
+- coc.nvim: release branch `c275ff5`
+- coc extensions: `coc-clangd` 0.33.0, `coc-pyright` 1.1.414
+- Active profiles: `vim-cpp-modern`, `python-enhanced`, `semantic-coc`
 - Global `icls2vim` command: not installed
 
 ## Automatic startup
@@ -30,6 +34,8 @@
 | Python | modern syntax | `pythonConditional`, `pythonType`, `pythonInclude` | pass |
 | Python | constants and exceptions | `pythonBoolean`, `pythonNone`, `pythonExceptions` | pass |
 | Markdown | heading, code, quote, link | official overlay groups | pass |
+| C++ semantics | class, function, property, call | Coc semantic tokens | pass |
+| Python semantics | class, method, function, call | Coc semantic tokens | pass |
 
 ## Conversion command
 
@@ -42,8 +48,10 @@ directory:
 
 The acceptance run did not require the global `icls2vim` executable.
 
+The semantic acceptance waits for Coc to initialize and reads the actual Vim
+text properties created by clangd and Pyright.
+
 ## Known boundary
 
 The accepted build performs static colorscheme conversion plus opt-in lexical
-syntax enhancement. It does not provide AST/LSP semantic highlighting or a
-JetBrains IDE-chrome reproduction.
+and LSP semantic enhancement. IDE chrome remains outside the supported scope.

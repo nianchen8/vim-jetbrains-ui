@@ -63,7 +63,7 @@ The resource path inside the JAR is `DefaultColorSchemesManager.xml`.
 
 - Path: `src/icls2vim/data/mappings.json`
 - Version: 1
-- SHA-256: `ea48b62f6b719226a2199ccb6a3e690a0721586a32b41a23c301346a98bcf9bb`
+- SHA-256: `e86b09ab422ad065704af6c4131b6f7a2fabbebf4698f5c0a046f866afe6400c`
 
 This file contains the editable JetBrains-to-Vim role mapping and C/C++ group
 links. It is package data and is not generated during conversion.
@@ -101,6 +101,20 @@ Vim's maintained syntax already covers modern Python, while its single
 `pythonBuiltin` group combines builtin types, functions and objects. The local
 component splits that group without replacing the maintained syntax file.
 No third-party Python syntax plugin is required.
+
+### Semantic CoC profile
+
+- Profile: `semantic-coc`
+- Client: `neoclide/coc.nvim`
+- Client release commit:
+  `c275ff5b4b6a646a1109dfd19b80f3884d488999`
+- Extensions: `coc-clangd` 0.33.0, `coc-pyright` 1.1.414
+- Language servers: system `clangd` 23.1.5, bundled Pyright 1.1.414
+- Runtime: Node.js 24 LTS
+
+Extensions are managed by coc through `g:coc_global_extensions`. The semantic
+profile maps coc's `CocSemType*` text-property highlight groups to the same
+JetBrains roles used by the lexical profiles.
 
 ## Official language overlays
 

@@ -3,8 +3,8 @@
 Convert a JetBrains `.icls` editor color scheme and its parent schemes into a
 standalone Vim color scheme.
 
-Current release: `0.1.0`. See [`CHANGELOG.md`](CHANGELOG.md) and the
-[`0.1.0 acceptance record`](resources/ACCEPTANCE.md).
+Current release: `0.2.0`. See [`CHANGELOG.md`](CHANGELOG.md) and the
+[`0.2.0 acceptance record`](resources/ACCEPTANCE.md).
 
 The repository is also a Vim plugin, so conversion can run from inside Vim.
 The generated color scheme has no runtime dependency on Python or another Vim
@@ -40,12 +40,18 @@ Install the repository with vim-plug:
 call plug#begin()
 Plug 'nianchen8/vim-jetbrains-ui'
 Plug 'bfrg/vim-c-cpp-modern'
+Plug 'neoclide/coc.nvim', {'branch': 'release'}
+let g:coc_global_extensions = ['coc-clangd', 'coc-pyright']
 call plug#end()
 
 let g:cpp_builtin_types_as_statement = 1
 let g:cpp_member_highlight = 1
 let g:cpp_attributes_highlight = 1
-let g:icls2vim_profiles = ['vim-cpp-modern', 'python-enhanced']
+let g:icls2vim_profiles = [
+      \ 'vim-cpp-modern',
+      \ 'python-enhanced',
+      \ 'semantic-coc',
+      \ ]
 ```
 
 Python 3 is required only when running `:ICls2Vim`; loading an already generated
@@ -54,7 +60,9 @@ color scheme does not require Python.
 The syntax profiles are optional. Without them, the generated color scheme
 remains dependency-free and uses Vim's native groups. The C/C++ profile uses an
 external syntax plugin; the Python profile extends Vim's maintained native
-syntax through `after/syntax` and does not require an external plugin.
+syntax through `after/syntax` and does not require an external plugin. The
+semantic profile uses coc.nvim with clangd and the Pyright bundled by
+`coc-pyright`.
 
 ## In Vim
 
@@ -103,7 +111,8 @@ the optional syntax profiles:
 ```bash
 uv run icls2vim samples/Islands_Dark.icls \
   --profile vim-cpp-modern \
-  --profile python-enhanced
+  --profile python-enhanced \
+  --profile semantic-coc
 ```
 
 Use `--mappings` to select an alternate external mapping catalog.
@@ -141,8 +150,9 @@ colorscheme islands-dark
 - In-editor `:ICls2Vim` command with no global shell-command installation
 - Optional `vim-cpp-modern` profile for finer C/C++ syntax groups
 - Optional `python-enhanced` profile for finer Python builtin groups
+- Optional `semantic-coc` profile for clangd/Pyright semantic tokens
 
-The core scheme has no third-party plugin dependency. Syntax enhancement
+The core scheme has no third-party plugin dependency. Syntax and semantic
 profiles are opt-in; IDE chrome and further plugin profiles remain outside the
 current scope.
 
@@ -160,4 +170,5 @@ For a non-interactive acceptance run against the current `~/.vimrc`:
 
 The script checks startup theme loading, profiles, representative C/C++/Python/
 Markdown token styles, 256-color fallbacks and `:ICls2Vim` generation. Add
-`--verbose` to print every accepted token.
+`--verbose` to print every accepted token. Add `--semantic` to wait for Coc and
+verify clangd/Pyright semantic tokens.

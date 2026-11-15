@@ -687,6 +687,48 @@
         "pythonExceptions": "type",
         "pythonNone": "keyword"
       }
+    },
+    "semantic-coc": {
+      "group_links": {
+        "CocSemTypeBoolean": "keyword",
+        "CocSemTypeClass": "type",
+        "CocSemTypeComment": "comment",
+        "CocSemTypeDecorator": "annotation",
+        "CocSemTypeEnum": "enum",
+        "CocSemTypeEnumMember": "enum",
+        "CocSemTypeEvent": "identifier",
+        "CocSemTypeFunction": "function_call",
+        "CocSemTypeInterface": "type",
+        "CocSemTypeKeyword": "keyword",
+        "CocSemTypeMacro": "macro",
+        "CocSemTypeMethod": "function_call",
+        "CocSemTypeModClassDeclaration": "type",
+        "CocSemTypeModClassDefinition": "type",
+        "CocSemTypeModClassGlobalScope": "type",
+        "CocSemTypeModFunctionDeclaration": "function",
+        "CocSemTypeModFunctionDefinition": "function",
+        "CocSemTypeModFunctionGlobalScope": "function_call",
+        "CocSemTypeModMethodDeclaration": "method",
+        "CocSemTypeModMethodDefinition": "method",
+        "CocSemTypeModParameterDeclaration": "parameter",
+        "CocSemTypeModParameterFunctionScope": "parameter",
+        "CocSemTypeModPropertyClassScope": "field",
+        "CocSemTypeModPropertyDeclaration": "field",
+        "CocSemTypeModVariableDeclaration": "local_variable",
+        "CocSemTypeModVariableFunctionScope": "local_variable",
+        "CocSemTypeModifier": "keyword",
+        "CocSemTypeNamespace": "namespace",
+        "CocSemTypeNumber": "number",
+        "CocSemTypeOperator": "operator",
+        "CocSemTypeParameter": "parameter",
+        "CocSemTypeProperty": "field",
+        "CocSemTypeRegexp": "string",
+        "CocSemTypeString": "string",
+        "CocSemTypeStruct": "type",
+        "CocSemTypeType": "type",
+        "CocSemTypeTypeParameter": "type_parameter",
+        "CocSemTypeVariable": "local_variable"
+      }
     }
   }
 }

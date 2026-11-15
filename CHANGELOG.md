@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0 - 2026-11-15
+
+### Added
+
+- Optional `semantic-coc` profile for clangd and Pyright semantic tokens.
+- coc-managed `coc-clangd` and `coc-pyright` extension installation.
+- Multiple opt-in profiles in one conversion.
+- `--semantic` automated acceptance for Coc text properties.
+
+### Changed
+
+- Moved the semantic runtime to Node.js 24 LTS.
+- `coc-pyright` supplies its own Pyright runtime; no system Pyright package is
+  required.
+
+### Verified
+
+- Native syntax, profile mappings, startup loading and `:ICls2Vim`.
+- Real clangd C++ and Pyright Python semantic token application.
+
 ## 0.1.0 - 2026-11-15
 
 ### Added

@@ -183,11 +183,28 @@ class MappingCatalogTests(unittest.TestCase):
 
     def test_loads_multiple_profiles(self) -> None:
         catalog = load_mappings(
-            profiles=("vim-cpp-modern", "python-enhanced")
+            profiles=("vim-cpp-modern", "python-enhanced", "semantic-coc")
         )
 
         self.assertEqual("keyword", catalog.group_links["cBuiltinType"])
         self.assertEqual("type", catalog.group_links["pythonBuiltinType"])
+        self.assertEqual("type", catalog.group_links["CocSemTypeClass"])
+
+    def test_loads_coc_semantic_profile(self) -> None:
+        catalog = load_mappings(profiles=("semantic-coc",))
+
+        expected = {
+            "CocSemTypeClass": "type",
+            "CocSemTypeFunction": "function_call",
+            "CocSemTypeModFunctionDeclaration": "function",
+            "CocSemTypeModFunctionGlobalScope": "function_call",
+            "CocSemTypeParameter": "parameter",
+            "CocSemTypeProperty": "field",
+            "CocSemTypeVariable": "local_variable",
+        }
+        for group, role in expected.items():
+            with self.subTest(group=group):
+                self.assertEqual(role, catalog.group_links.get(group))
 
     def test_rejects_unknown_mapping_profile(self) -> None:
         with self.assertRaisesRegex(
@@ -457,7 +474,11 @@ class ConversionTests(unittest.TestCase):
                 PARENTS,
                 output,
                 output_name="islands-dark",
-                profiles=("vim-cpp-modern", "python-enhanced"),
+                profiles=(
+                    "vim-cpp-modern",
+                    "python-enhanced",
+                    "semantic-coc",
+                ),
             )
             theme = output.read_text(encoding="utf-8")
 
@@ -466,6 +487,11 @@ class ConversionTests(unittest.TestCase):
             self.assertIn("highlight! link pythonBuiltinType Type", theme)
             self.assertIn(
                 "highlight! link pythonBuiltinFunc IclsFunctionCall",
+                theme,
+            )
+            self.assertIn("highlight! link CocSemTypeClass Type", theme)
+            self.assertIn(
+                "highlight! link CocSemTypeModFunctionDeclaration Function",
                 theme,
             )
 
@@ -912,7 +938,7 @@ class VimCommandTests(unittest.TestCase):
                         "runtime plugin/icls2vim.vim",
                         f"let g:icls2vim_colors_dir = '{colors_dir}'",
                         "let g:icls2vim_profiles = "
-                        "['vim-cpp-modern', 'python-enhanced']",
+                        "['vim-cpp-modern', 'python-enhanced', 'semantic-coc']",
                         f"ICls2Vim {SOURCE}",
                         "call writefile([v:errmsg], '" + str(vim_error) + "')",
                         "qa!",
@@ -954,6 +980,10 @@ class VimCommandTests(unittest.TestCase):
             )
             self.assertIn(
                 "highlight! link pythonBuiltinType Type",
+                output.read_text(encoding="utf-8"),
+            )
+            self.assertIn(
+                "highlight! link CocSemTypeClass Type",
                 output.read_text(encoding="utf-8"),
             )
             self.assertEqual(

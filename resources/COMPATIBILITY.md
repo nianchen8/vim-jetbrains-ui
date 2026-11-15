@@ -226,6 +226,28 @@ group so the profile can assign the corresponding JetBrains roles. Vim's
 native syntax continues to provide modern constructs such as `match`/`case`,
 `type` aliases and `lazy import`.
 
+### `semantic-coc` profile
+
+The opt-in `semantic-coc` profile maps coc semantic-token groups to JetBrains
+roles:
+
+| Coc groups | Target |
+| --- | --- |
+| `CocSemTypeClass`, `CocSemTypeStruct`, `CocSemTypeType` | type |
+| `CocSemTypeParameter`, `CocSemTypeTypeParameter` | parameter and type parameter |
+| `CocSemTypeVariable` | local variable |
+| `CocSemTypeProperty`, `CocSemTypeEnumMember` | field and enum |
+| `CocSemTypeFunction`, `CocSemTypeMethod` | function call and method |
+| `CocSemTypeModFunctionDeclaration`, `CocSemTypeModFunctionDefinition` | function declaration |
+| `CocSemTypeModMethodDeclaration`, `CocSemTypeModMethodDefinition` | method |
+| `CocSemTypeKeyword`, `CocSemTypeModifier` | keyword |
+| `CocSemTypeComment`, `CocSemTypeString`, `CocSemTypeNumber` | lexical roles |
+| `CocSemTypeDecorator` | annotation |
+
+coc applies changed semantic tokens as Vim text properties. The profile also
+maps declaration, definition, class-scope and function-scope modifier groups so
+specific combos take precedence over their base token types.
+
 ## Approximate subset
 
 - Dotted and bold-dotted underline effects
@@ -259,8 +281,8 @@ invented Vim groups would provide no functionality.
 - A highlight group does not create syntax recognition.
 - Vim does not preserve alpha in `guifg`, `guibg` or `guisp`.
 - Vim cannot render JetBrains' full effect-type set exactly.
-- Vim has no universal semantic groups for fields, methods, parameters or
-  function calls.
+- Native Vim has no universal semantic groups for fields, methods, parameters
+  or function calls; the optional CoC profile supplies them at runtime.
 - Syntax plugins may use different group names for the same language concept.
 - UI chrome belongs to the terminal or GUI, not the colorscheme.
 
@@ -278,6 +300,7 @@ The first converter should implement:
    unsupported keys
 8. An opt-in compatibility profile for `vim-cpp-modern`
 9. An opt-in compatibility profile for native Python syntax
+10. An opt-in semantic profile for coc.nvim with clangd and Pyright
 
 Frontend, Kotlin, Rust, IDE chrome and third-party plugin profiles should be
 added only after the core conversion is verified.

@@ -30,6 +30,16 @@ class TokenExpectation:
     style: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class SemanticCase:
+    label: str
+    filename: str
+    lines: tuple[str, ...]
+    line: int
+    column: int
+    highlight: str
+
+
 FIXTURES = {
     "cpp": (
         "#include <vector>",
@@ -182,6 +192,104 @@ TOKENS = (
 )
 
 
+CPP_SEMANTIC_LINES = (
+    "struct Point {",
+    "    int x;",
+    "};",
+    "",
+    "int add(int lhs, int rhs) {",
+    "    return lhs + rhs;",
+    "}",
+    "",
+    "int main() {",
+    "    Point point;",
+    "    point.x = 1;",
+    "    return add(point.x, 2);",
+    "}",
+)
+
+PYTHON_SEMANTIC_LINES = (
+    "class User:",
+    "    def __init__(self, name: str):",
+    "        self.name: str = name",
+    "",
+    "def greet(user: User, times: int) -> str:",
+    "    value = user.name",
+    "    return value * times",
+    "",
+    'user = User("Ada")',
+    "print(greet(user, 2))",
+)
+
+
+SEMANTIC_CASES = (
+    SemanticCase(
+        "coc.cpp.class",
+        "semantic.cpp",
+        CPP_SEMANTIC_LINES,
+        1,
+        8,
+        "CocSemTypeClass",
+    ),
+    SemanticCase(
+        "coc.cpp.function_declaration",
+        "semantic.cpp",
+        CPP_SEMANTIC_LINES,
+        5,
+        5,
+        "CocSemTypeModFunctionDeclaration",
+    ),
+    SemanticCase(
+        "coc.cpp.property",
+        "semantic.cpp",
+        CPP_SEMANTIC_LINES,
+        11,
+        11,
+        "CocSemTypeProperty",
+    ),
+    SemanticCase(
+        "coc.cpp.function_call",
+        "semantic.cpp",
+        CPP_SEMANTIC_LINES,
+        12,
+        12,
+        "CocSemTypeModFunctionGlobalScope",
+    ),
+    SemanticCase(
+        "coc.python.class",
+        "semantic.py",
+        PYTHON_SEMANTIC_LINES,
+        1,
+        7,
+        "CocSemTypeClass",
+    ),
+    SemanticCase(
+        "coc.python.method",
+        "semantic.py",
+        PYTHON_SEMANTIC_LINES,
+        2,
+        9,
+        "CocSemTypeModMethodDefinition",
+    ),
+    SemanticCase(
+        "coc.python.function",
+        "semantic.py",
+        PYTHON_SEMANTIC_LINES,
+        5,
+        5,
+        "CocSemTypeModFunctionDefinition",
+    ),
+    SemanticCase(
+        "coc.python.call",
+        "semantic.py",
+        PYTHON_SEMANTIC_LINES,
+        10,
+        1,
+        "CocSemTypeFunction",
+    ),
+)
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Run headless Vim token acceptance for icls2vim."
@@ -207,6 +315,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--verbose",
         action="store_true",
         help="print every accepted token",
+    )
+    parser.add_argument(
+        "--semantic",
+        action="store_true",
+        help="also wait for Coc and verify clangd/Pyright semantic tokens",
     )
     return parser.parse_args(argv)
 
@@ -308,6 +421,119 @@ def expected_token(token: TokenExpectation) -> tuple[object, ...]:
     )
 
 
+def semantic_failures(
+    vim: str,
+    vimrc: Path,
+    root: Path,
+    timeout_ms: int = 15000,
+) -> list[str]:
+    failures = []
+    by_filename = {}
+    for case in SEMANTIC_CASES:
+        by_filename.setdefault(case.filename, []).append(case)
+
+    for filename, cases in by_filename.items():
+        path = root / filename
+        path.write_text(
+            "\n".join(cases[0].lines) + "\n",
+            encoding="utf-8",
+        )
+        result = root / f"{filename}.semantic.txt"
+        checks = [
+            [case.label, case.line, case.column, case.highlight]
+            for case in cases
+        ]
+        script = root / f"{filename}.semantic.vim"
+        script.write_text(
+            "\n".join(
+                [
+                    "function! Finish(timer) abort",
+                    "  let rows = []",
+                    "  call add(rows, 'initialized|' . get(g:, "
+                    "'coc_service_initialized', 0))",
+                    "  try",
+                    "    call add(rows, 'provider|' . CocHasProvider("
+                    "'semanticTokens'))",
+                    "  catch",
+                    "    call add(rows, 'error|' . v:exception)",
+                    "  endtry",
+                    "  for check in " + json.dumps(checks),
+                    "    let highlights = []",
+                    "    for prop in prop_list(check[1])",
+                    "      let length = get(prop, 'length', 0)",
+                    "      if length > 0",
+                    "            \\ && check[2] >= get(prop, 'col', 0)",
+                    "            \\ && check[2] < get(prop, 'col', 0) + length",
+                    "        let type = get(prop, 'type', '')",
+                    "        let prop_type = prop_type_get(type)",
+                    "        let highlight = get(prop_type, 'highlight', '')",
+                    "        if !empty(highlight)",
+                    "          call add(highlights, highlight)",
+                    "        endif",
+                    "      endif",
+                    "    endfor",
+                    "    call add(rows, join([check[0], join(highlights, ',')], '|'))",
+                    "  endfor",
+                    f"  call writefile(rows, {json.dumps(str(result))})",
+                    "  qa!",
+                    "endfunction",
+                    f"call timer_start({timeout_ms}, 'Finish')",
+                ]
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        try:
+            completed = subprocess.run(
+                [
+                    vim,
+                    "--not-a-term",
+                    "-Nu",
+                    str(vimrc),
+                    "-i",
+                    "NONE",
+                    "-n",
+                    "-X",
+                    "-S",
+                    str(script),
+                    str(path),
+                ],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                timeout=(timeout_ms / 1000) + 10,
+            )
+        except subprocess.TimeoutExpired:
+            failures.append(f"{filename}|semantic timeout")
+            continue
+        if completed.returncode:
+            failures.append(
+                f"{filename}|semantic Vim exit|{completed.returncode}"
+            )
+            continue
+
+        rows = {}
+        for row in result.read_text(encoding="utf-8").splitlines():
+            label, value = row.split("|", 1)
+            rows[label] = value
+        if rows.get("initialized") != "1":
+            failures.append(f"{filename}|Coc not initialized")
+            continue
+        if rows.get("provider") != "v:true":
+            failures.append(f"{filename}|semanticTokens provider missing")
+            continue
+        if "error" in rows:
+            failures.append(f"{filename}|semantic error|{rows['error']}")
+            continue
+        for case in cases:
+            highlights = rows.get(case.label, "").split(",")
+            if case.highlight not in highlights:
+                failures.append(
+                    f"{case.label}|expected|{case.highlight}|got|{','.join(highlights)}"
+                )
+    return failures
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     vimrc = Path(args.vimrc)
@@ -323,7 +549,7 @@ def main(argv: list[str] | None = None) -> int:
     required_profiles = tuple(
         args.profiles
         if args.profiles is not None
-        else ("vim-cpp-modern", "python-enhanced")
+        else ("vim-cpp-modern", "python-enhanced", "semantic-coc")
     )
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
@@ -390,15 +616,24 @@ def main(argv: list[str] | None = None) -> int:
         if not generated.is_file() or generated.stat().st_size == 0:
             failures.append(f"generated theme|missing|{generated.name}")
 
+        semantic_count = 0
+        if args.semantic and not failures:
+            semantic_failures_result = semantic_failures(
+                vim,
+                vimrc,
+                root,
+            )
+            failures.extend(semantic_failures_result)
+            semantic_count = len(SEMANTIC_CASES)
+
         if failures:
             for failure in failures:
                 print(f"FAIL {failure}")
             print(f"accept: {len(failures)} failure(s)")
             return 1
 
-    print(
-        f"accept: PASS ({len(TOKENS)} tokens, startup, profiles and ICls2Vim)"
-    )
+    suffix = f", {semantic_count} semantic tokens" if args.semantic else ""
+    print(f"accept: PASS ({len(TOKENS)} tokens{suffix}, startup, profiles and ICls2Vim)")
     return 0
 
 
