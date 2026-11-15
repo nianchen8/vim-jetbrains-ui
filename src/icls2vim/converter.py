@@ -1,6 +1,6 @@
 """Backward-compatible public imports for icls2vim."""
 
-from .api import DEFAULT_PARENT_RESOURCE, convert_file
+from .api import DEFAULT_PARENT_RESOURCE, convert_file, display_path
 from .cli import main, parse_args
 from .colors import (
     XTERM_PALETTE,
@@ -52,6 +52,7 @@ __all__ = [
     "XTERM_PALETTE",
     "color_luminance",
     "convert_file",
+    "display_path",
     "gui_flags",
     "highlight_from_style",
     "highlight_line",

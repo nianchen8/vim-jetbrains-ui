@@ -203,7 +203,7 @@
       "WhiteSpace"
     ]
   },
-  "output": "/home/nianchen/Projects/vim-jetbrains-ui/colors/islands-dark.vim",
+  "output": "colors/islands-dark.vim",
   "source": {
     "metadata": {
       "ide": "CLion",

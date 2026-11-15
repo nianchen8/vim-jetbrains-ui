@@ -14,6 +14,7 @@ SOURCE_ROOT = REPO_ROOT / "src"
 sys.path.insert(0, str(SOURCE_ROOT))
 
 from icls2vim import converter as icls2vim  # noqa: E402
+from icls2vim.api import display_path  # noqa: E402
 from icls2vim.mapping import load_mappings  # noqa: E402
 from icls2vim.render import gui_flags  # noqa: E402
 
@@ -178,6 +179,10 @@ class SchemeResolutionTests(unittest.TestCase):
 
 
 class ConversionTests(unittest.TestCase):
+    def test_report_path_is_relative_when_inside_working_tree(self) -> None:
+        path = Path.cwd() / "colors" / "example.vim"
+        self.assertEqual("colors/example.vim", display_path(path))
+
     def test_generates_theme_and_report(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

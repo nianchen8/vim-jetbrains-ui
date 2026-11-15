@@ -15,6 +15,15 @@ PACKAGE_ROOT = Path(__file__).resolve().parent
 DEFAULT_PARENT_RESOURCE = PACKAGE_ROOT / "data" / "DefaultColorSchemesManager.xml"
 
 
+def display_path(path: Path) -> str:
+    """Prefer a portable path relative to the current working directory."""
+    resolved = path.resolve()
+    try:
+        return str(resolved.relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return str(path)
+
+
 def convert_file(
     source: Path,
     parents: Path = DEFAULT_PARENT_RESOURCE,
@@ -35,7 +44,7 @@ def convert_file(
     output_path = output or Path.cwd() / "colors" / f"{vim_name}.vim"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(theme, encoding="utf-8")
-    report.output = str(output_path)
+    report.output = display_path(output_path)
 
     if report_path is None and write_default_report:
         report_path = Path.cwd() / "reports" / f"{vim_name}.json"
