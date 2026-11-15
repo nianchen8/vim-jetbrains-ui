@@ -35,11 +35,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="version",
         version=f"icls2vim {__version__}",
     )
-    parser.add_argument(
+    output_group = parser.add_mutually_exclusive_group()
+    output_group.add_argument(
         "-o",
         "--output",
         type=Path,
         help="output file (default: colors/<scheme>.vim)",
+    )
+    output_group.add_argument(
+        "--output-dir",
+        type=Path,
+        help="output directory (default: colors)",
     )
     parser.add_argument("--scheme", help="source scheme name when input has several")
     parser.add_argument("--name", help="Vim colors_name")
@@ -64,6 +70,7 @@ def main(argv: list[str] | None = None) -> int:
             args.source,
             args.parents,
             args.output,
+            output_dir=args.output_dir,
             scheme_name=args.scheme,
             output_name=args.name,
             report_path=args.report,

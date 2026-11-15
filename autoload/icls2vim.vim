@@ -1,0 +1,46 @@
+let s:plugin_root = fnamemodify(expand('<sfile>:p'), ':h:h')
+
+function! icls2vim#convert(source) abort
+  let l:source = a:source
+  if empty(l:source)
+    if &modified
+      echoerr 'icls2vim: save the current buffer before converting it'
+      return
+    endif
+    let l:source = expand('%:p')
+  else
+    let l:source = fnamemodify(expand(l:source), ':p')
+  endif
+
+  if empty(l:source) || !filereadable(l:source)
+    echoerr 'icls2vim: source file is missing or unreadable'
+    return
+  endif
+
+  let l:python = get(g:, 'icls2vim_python', 'python3')
+  if empty(exepath(l:python))
+    echoerr 'icls2vim: Python 3 is required'
+    return
+  endif
+
+  let l:colors_dir = get(
+        \ g:,
+        \ 'icls2vim_colors_dir',
+        \ expand('~/.vim/colors'))
+  let l:launcher = s:plugin_root . '/bin/icls2vim'
+  let l:command = [
+        \ l:python,
+        \ l:launcher,
+        \ l:source,
+        \ '--output-dir',
+        \ l:colors_dir,
+        \ '--no-report',
+        \ ]
+  let l:output = system(l:command)
+  if v:shell_error
+    echoerr 'icls2vim: conversion failed: ' . substitute(l:output, '\n', ' ', 'g')
+    return
+  endif
+
+  echo substitute(l:output, '\n\+$', '', '')
+endfunction

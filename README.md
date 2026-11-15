@@ -3,9 +3,9 @@
 Convert a JetBrains `.icls` editor color scheme and its parent schemes into a
 standalone Vim color scheme.
 
-The converter handles data only. It does not install a Vim runtime plugin,
-change terminal colors, configure editor behavior, or modify a user's Vim
-configuration.
+The repository is also a Vim plugin, so conversion can run from inside Vim.
+The generated color scheme has no runtime dependency on Python or another Vim
+plugin, and the plugin does not change terminal colors or editor behavior.
 
 ## Inputs
 
@@ -31,19 +31,39 @@ src/icls2vim/data/mappings.json
 
 ## Install
 
-With uv as a global tool:
+Install the repository with vim-plug:
 
-```bash
-uv tool install --editable .
+```vim
+Plug 'nianchen8/vim-jetbrains-ui'
 ```
 
-For development, `uv run` exposes the same command without installing it:
+Python 3 is required only when running `:ICls2Vim`; loading an already generated
+color scheme does not require Python.
+
+## In Vim
+
+```vim
+:ICls2Vim path/to/Theme.icls
+```
+
+With no argument, `:ICls2Vim` converts the current `.icls` buffer after it has
+been saved. Generated themes go to `~/.vim/colors` by default.
+
+Relevant optional configuration:
+
+```vim
+let g:icls2vim_python = 'python3'
+let g:icls2vim_colors_dir = expand('~/.vim/colors')
+```
+
+## Standalone CLI
+
+The same converter remains available as an optional shell command for batch
+conversion and development:
 
 ```bash
 uv run icls2vim samples/Islands_Dark.icls
 ```
-
-## Usage
 
 ```bash
 icls2vim samples/Islands_Dark.icls
@@ -91,6 +111,7 @@ colorscheme islands-dark
 - Truecolor output and deterministic 256-color approximation
 - JSON report for mapped and unmapped source keys
 - External mapping catalog, parent XML, and package data included in the wheel
+- In-editor `:ICls2Vim` command with no global shell-command installation
 
 The core scheme has no third-party plugin dependency. Optional
 `vim-cpp-modern`, IDE chrome and other plugin profiles are intentionally

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -384,6 +385,21 @@ class ConversionTests(unittest.TestCase):
             self.assertEqual(301, report.counts["attributes"])
             self.assertEqual(130, report.counts["colors"])
 
+    def test_cli_output_dir_places_scheme_in_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            output_dir = Path(temporary) / "vim-colors"
+            exit_code = icls2vim.main(
+                [
+                    str(SOURCE),
+                    "--output-dir",
+                    str(output_dir),
+                    "--no-report",
+                ]
+            )
+
+            self.assertEqual(0, exit_code)
+            self.assertTrue((output_dir / "islands-dark.vim").is_file())
+
     @unittest.skipUnless(shutil.which("vim"), "Vim is required")
     def test_generated_theme_loads_in_vim(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -591,6 +607,70 @@ class NativeLanguageRenderingTests(unittest.TestCase):
             ],
             rows,
         )
+
+
+@unittest.skipUnless(
+    shutil.which("vim") and shutil.which("python3"),
+    "Vim and Python are required",
+)
+class VimCommandTests(unittest.TestCase):
+    def test_vim_command_converts_local_icls(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            colors_dir = root / "colors"
+            tools_dir = root / "tools"
+            tools_dir.mkdir()
+            (tools_dir / "python3").symlink_to(shutil.which("python3"))
+            vim = shutil.which("vim")
+            script = root / "run-command.vim"
+            vim_error = root / "vim-error.txt"
+            script.write_text(
+                "\n".join(
+                    [
+                        f"set runtimepath^={REPO_ROOT}",
+                        "filetype plugin indent on",
+                        "syntax on",
+                        "runtime plugin/icls2vim.vim",
+                        f"let g:icls2vim_colors_dir = '{colors_dir}'",
+                        f"ICls2Vim {SOURCE}",
+                        "call writefile([v:errmsg], '" + str(vim_error) + "')",
+                        "qa!",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [
+                    str(vim),
+                    "-Nu",
+                    "NONE",
+                    "-i",
+                    "NONE",
+                    "-n",
+                    "-X",
+                    "-es",
+                    "-S",
+                    str(script),
+                ],
+                check=True,
+                cwd=root,
+                env={
+                    **os.environ,
+                    "PATH": str(tools_dir),
+                },
+                capture_output=True,
+                text=True,
+            )
+            output = colors_dir / "islands-dark.vim"
+            self.assertTrue(output.is_file())
+            self.assertIn(
+                "let g:colors_name = 'islands-dark'",
+                output.read_text(encoding="utf-8"),
+            )
+            self.assertEqual(
+                "",
+                vim_error.read_text(encoding="utf-8").strip(),
+            )
 
 
 if __name__ == "__main__":

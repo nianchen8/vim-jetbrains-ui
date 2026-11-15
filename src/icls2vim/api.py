@@ -40,6 +40,7 @@ def convert_file(
     parents: Path = DEFAULT_PARENT_RESOURCE,
     output: Path | None = None,
     *,
+    output_dir: Path | None = None,
     scheme_name: str | None = None,
     output_name: str | None = None,
     report_path: Path | None = None,
@@ -53,7 +54,9 @@ def convert_file(
     vim_name = make_vim_name(output_name or selected.name)
     theme, report = render_theme(selected, chain, catalog, vim_name)
 
-    output_path = output or Path.cwd() / "colors" / f"{vim_name}.vim"
+    output_path = output or (
+        (output_dir or Path.cwd() / "colors") / f"{vim_name}.vim"
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(theme, encoding="utf-8")
     report.output = display_path(output_path)
