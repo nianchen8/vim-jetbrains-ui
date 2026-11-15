@@ -1,0 +1,340 @@
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SOURCE_ROOT = REPO_ROOT / "src"
+sys.path.insert(0, str(SOURCE_ROOT))
+
+from icls2vim import converter as icls2vim  # noqa: E402
+from icls2vim.mapping import load_mappings  # noqa: E402
+from icls2vim.render import gui_flags  # noqa: E402
+
+
+SOURCE = REPO_ROOT / "samples" / "Islands_Dark.icls"
+PARENTS = (
+    REPO_ROOT / "src" / "icls2vim" / "data" / "DefaultColorSchemesManager.xml"
+)
+
+
+class ColorParsingTests(unittest.TestCase):
+    def test_normalizes_jetbrains_integer_colors(self) -> None:
+        self.assertEqual("#000000", icls2vim.parse_color("0").hex)
+        self.assertEqual("#0000ff", icls2vim.parse_color("ff").hex)
+        self.assertEqual("#008576", icls2vim.parse_color("8576").hex)
+        self.assertEqual("#0da19e", icls2vim.parse_color("da19e").hex)
+
+    def test_preserves_eight_digit_alpha(self) -> None:
+        color = icls2vim.parse_color("ffffff33")
+        self.assertIsNotNone(color)
+        self.assertEqual("#ffffff", color.hex)
+        self.assertEqual(0x33, color.alpha)
+        self.assertEqual(
+            icls2vim.Rgba(51, 51, 51),
+            color.blend_over(icls2vim.Rgba(0, 0, 0)),
+        )
+
+    def test_rejects_empty_and_invalid_colors(self) -> None:
+        self.assertIsNone(icls2vim.parse_color(""))
+        self.assertIsNone(icls2vim.parse_color("not-a-color"))
+
+
+class MappingCatalogTests(unittest.TestCase):
+    def test_loads_external_mapping_catalog(self) -> None:
+        catalog = load_mappings()
+        self.assertEqual(("Statement", "Keyword"), catalog.roles["keyword"].groups[:2])
+        self.assertEqual("macro", catalog.group_links["cDefine"])
+
+    def test_core_mapping_has_no_third_party_cpp_groups(self) -> None:
+        catalog = load_mappings()
+        optional_groups = {
+            "cUserFunction",
+            "cUserFunctionPointer",
+            "cStructMember",
+            "cTypeName",
+            "cppSTLnamespace",
+            "cppSTLvariable",
+            "cppSTLios",
+            "cppSTLfunction",
+            "cppSTLtype",
+            "cppSTLtypedef",
+            "cppSTLenum",
+            "cppSTLconstant",
+            "cppSTLbool",
+            "cppSTLdefine",
+            "cppSTLiterator",
+            "cppSTLexception",
+            "cppSTLconcept",
+            "cppAttribute",
+            "cppAttributeBrackets",
+            "cppBuiltinType",
+            "cppTemplateKeyword",
+        }
+        self.assertFalse(optional_groups & set(catalog.group_links))
+
+    def test_effect_type_flags(self) -> None:
+        self.assertEqual(
+            ["strikethrough"],
+            gui_flags(icls2vim.TextStyle(effect_type=3)),
+        )
+        self.assertEqual(
+            ["bold", "undercurl"],
+            gui_flags(icls2vim.TextStyle(effect_type=5)),
+        )
+
+
+class SchemeResolutionTests(unittest.TestCase):
+    def test_resolves_three_layer_chain(self) -> None:
+        selected, index = icls2vim.load_schemes(SOURCE, PARENTS)
+        chain = icls2vim.resolve_chain(selected, index)
+        self.assertEqual(["Default", "Darcula", "Islands Dark"], [s.name for s in chain])
+
+    def test_reads_text_metadata(self) -> None:
+        selected, _ = icls2vim.load_schemes(SOURCE, PARENTS)
+        self.assertEqual("2026.2.4.1.0.0", selected.metadata["ideVersion"])
+
+    def test_resolves_parent_colors(self) -> None:
+        selected, index = icls2vim.load_schemes(SOURCE, PARENTS)
+        chain = icls2vim.resolve_chain(selected, index)
+        selection = icls2vim.lookup_color(chain, "SELECTION_BACKGROUND")
+        self.assertIsNotNone(selection)
+        self.assertEqual("Darcula", selection[1])
+
+    def test_whole_key_child_style_does_not_merge_parent_fields(self) -> None:
+        parent = icls2vim.Scheme(
+            name="Parent",
+            version="1",
+            parent=None,
+            metadata={},
+            colors={},
+            attributes={
+                "KEYWORD": icls2vim.AttributeEntry(
+                    style=icls2vim.TextStyle(
+                        foreground=icls2vim.Rgba(1, 2, 3),
+                        background=icls2vim.Rgba(4, 5, 6),
+                        font_type=1,
+                    )
+                )
+            },
+        )
+        child = icls2vim.Scheme(
+            name="Child",
+            version="1",
+            parent="Parent",
+            metadata={},
+            colors={},
+            attributes={
+                "KEYWORD": icls2vim.AttributeEntry(
+                    style=icls2vim.TextStyle(
+                        foreground=icls2vim.Rgba(7, 8, 9),
+                    )
+                )
+            },
+        )
+        found = icls2vim.lookup_attribute([parent, child], "KEYWORD")
+        self.assertIsNotNone(found)
+        self.assertEqual("#070809", found[0].foreground.hex)
+        self.assertIsNone(found[0].background)
+        self.assertEqual(0, found[0].font_type)
+
+    def test_reports_missing_parent(self) -> None:
+        child = icls2vim.Scheme(
+            name="Child",
+            version="1",
+            parent="Missing",
+            metadata={},
+            colors={},
+            attributes={},
+        )
+        with self.assertRaisesRegex(icls2vim.ConversionError, "missing parent"):
+            icls2vim.resolve_chain(child, {"Child": child})
+
+    def test_reports_cyclic_parent(self) -> None:
+        first = icls2vim.Scheme(
+            name="First",
+            version="1",
+            parent="Second",
+            metadata={},
+            colors={},
+            attributes={},
+        )
+        second = icls2vim.Scheme(
+            name="Second",
+            version="1",
+            parent="First",
+            metadata={},
+            colors={},
+            attributes={},
+        )
+        with self.assertRaisesRegex(icls2vim.ConversionError, "cyclic"):
+            icls2vim.resolve_chain(first, {"First": first, "Second": second})
+
+
+class ConversionTests(unittest.TestCase):
+    def test_generates_theme_and_report(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            output = root / "colors" / "islands-dark.vim"
+            report_path = root / "report.json"
+            report = icls2vim.convert_file(
+                SOURCE,
+                PARENTS,
+                output,
+                output_name="islands-dark",
+                report_path=report_path,
+            )
+            theme = output.read_text(encoding="utf-8")
+            persisted = json.loads(report_path.read_text(encoding="utf-8"))
+
+            self.assertEqual(report.as_dict(), persisted)
+            self.assertIn("let g:colors_name = 'islands-dark'", theme)
+            self.assertIn(
+                "highlight Normal guifg=#bcbec4 guibg=#191a1c",
+                theme,
+            )
+            self.assertEqual(str(output), report.output)
+            self.assertIn(
+                "highlight CursorLine guifg=NONE guibg=#1f2024",
+                theme,
+            )
+            self.assertIn("highlight Visual guifg=#ffffff guibg=#214283", theme)
+            self.assertNotIn("highlight! link cppSTLtype", theme)
+            self.assertEqual(
+                ["Default", "Darcula", "Islands Dark"],
+                report.chain,
+            )
+            self.assertEqual(291, report.counts["attributes"])
+            self.assertEqual(130, report.counts["colors"])
+
+    @unittest.skipUnless(shutil.which("vim"), "Vim is required")
+    def test_generated_theme_loads_in_vim(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            output = root / "colors" / "islands-dark.vim"
+            icls2vim.convert_file(
+                SOURCE,
+                PARENTS,
+                output,
+                output_name="islands-dark",
+            )
+            script = root / "inspect.vim"
+            result = root / "result.txt"
+            script.write_text(
+                "\n".join(
+                    [
+                        f"set runtimepath^={root}",
+                        "set termguicolors",
+                        "colorscheme islands-dark",
+                        "let s:rows = []",
+                        "for s:group in ['Normal', 'CursorLine', 'Visual', 'LineNr', 'Pmenu']",
+                        "  call add(s:rows, join([s:group,",
+                        "        \\ synIDattr(synIDtrans(hlID(s:group)), 'fg#', 'gui'),",
+                        "        \\ synIDattr(synIDtrans(hlID(s:group)), 'bg#', 'gui')], '|'))",
+                        "endfor",
+                        "call writefile(s:rows, '" + str(result) + "')",
+                        "qa!",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [
+                    "vim",
+                    "-Nu",
+                    "NONE",
+                    "-i",
+                    "NONE",
+                    "-n",
+                    "-X",
+                    "-es",
+                    "-S",
+                    str(script),
+                ],
+                check=True,
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+            rows = result.read_text(encoding="utf-8").splitlines()
+
+        self.assertEqual(
+            [
+                "Normal|#bcbec4|#191a1c",
+                "CursorLine||#1f2024",
+                "Visual|#ffffff|#214283",
+                "LineNr|#4b5059|#313335",
+                "Pmenu|#bcbec4|#27282b",
+            ],
+            rows,
+        )
+
+    @unittest.skipUnless(shutil.which("vim"), "Vim is required")
+    def test_generated_theme_has_256_color_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            output = root / "colors" / "islands-dark.vim"
+            icls2vim.convert_file(
+                SOURCE,
+                PARENTS,
+                output,
+                output_name="islands-dark",
+            )
+            script = root / "inspect-cterm.vim"
+            result = root / "cterm.txt"
+            script.write_text(
+                "\n".join(
+                    [
+                        f"set runtimepath^={root}",
+                        "set notermguicolors",
+                        "set t_Co=256",
+                        "colorscheme islands-dark",
+                        "let s:rows = []",
+                        "for s:group in ['Normal', 'Statement']",
+                        "  call add(s:rows, join([s:group,",
+                        "        \\ synIDattr(synIDtrans(hlID(s:group)), 'fg', 'cterm'),",
+                        "        \\ synIDattr(synIDtrans(hlID(s:group)), 'bg', 'cterm')], '|'))",
+                        "endfor",
+                        "call writefile(s:rows, '" + str(result) + "')",
+                        "qa!",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [
+                    "vim",
+                    "-Nu",
+                    "NONE",
+                    "-i",
+                    "NONE",
+                    "-n",
+                    "-X",
+                    "-es",
+                    "-S",
+                    str(script),
+                ],
+                check=True,
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+            rows = result.read_text(encoding="utf-8").splitlines()
+
+        self.assertEqual(
+            [
+                "Normal|250|234",
+                "Statement|173|",
+            ],
+            rows,
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

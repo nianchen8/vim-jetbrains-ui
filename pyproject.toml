@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "icls2vim"
+version = "0.1.0"
+description = "Convert JetBrains editor color schemes to Vim colorschemes"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "nianchen" }]
+dependencies = []
+
+[project.scripts]
+icls2vim = "icls2vim.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+icls2vim = ["data/*.xml", "data/*.json", "data/LICENSE.txt"]

@@ -1,0 +1,48 @@
+"""High-level conversion API."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from .mapping import DEFAULT_MAPPING_RESOURCE, load_mappings
+from .model import ConversionReport
+from .render import make_vim_name, render_theme
+from .schemes import load_schemes, resolve_chain
+
+
+PACKAGE_ROOT = Path(__file__).resolve().parent
+DEFAULT_PARENT_RESOURCE = PACKAGE_ROOT / "data" / "DefaultColorSchemesManager.xml"
+
+
+def convert_file(
+    source: Path,
+    parents: Path = DEFAULT_PARENT_RESOURCE,
+    output: Path | None = None,
+    *,
+    scheme_name: str | None = None,
+    output_name: str | None = None,
+    report_path: Path | None = None,
+    write_default_report: bool = False,
+    mapping_path: Path = DEFAULT_MAPPING_RESOURCE,
+) -> ConversionReport:
+    selected, index = load_schemes(source, parents, scheme_name)
+    chain = resolve_chain(selected, index)
+    catalog = load_mappings(mapping_path)
+    vim_name = make_vim_name(output_name or selected.name)
+    theme, report = render_theme(selected, chain, catalog, vim_name)
+
+    output_path = output or Path.cwd() / "colors" / f"{vim_name}.vim"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(theme, encoding="utf-8")
+    report.output = str(output_path)
+
+    if report_path is None and write_default_report:
+        report_path = Path.cwd() / "reports" / f"{vim_name}.json"
+    if report_path:
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(
+            json.dumps(report.as_dict(), indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+    return report
