@@ -63,12 +63,12 @@ The resource path inside the JAR is `DefaultColorSchemesManager.xml`.
 
 - Path: `src/icls2vim/data/mappings.json`
 - Version: 1
-- SHA-256: `4e79611767577e437ac719c61861ab0a999188d080b26e83f64bbca47dda53b4`
+- SHA-256: `34f299b1b2fb3772fc11cbd386a8b27db87d1b265044783752b756d31e20b346`
 
 This file contains the editable JetBrains-to-Vim role mapping and C/C++ group
 links. It is package data and is not generated during conversion.
 
-## Optional C/C++ syntax profile
+## Optional syntax profiles
 
 - Profile: `vim-cpp-modern`
 - Repository: `bfrg/vim-c-cpp-modern`
@@ -81,13 +81,28 @@ links. It is package data and is not generated during conversion.
 
 The repository is not vendored. The optional profile references the syntax
 groups defined by the plugin and remains inactive unless the user explicitly
-selects it with `g:icls2vim_profile`.
+selects it with `g:icls2vim_profiles`.
 
 The upstream C++ syntax file defines `cppBuiltinType` only when
 `g:cpp_builtin_types_as_statement` is enabled. The profile does not override
 native `cType`, which may contain library typedefs. It remaps the explicit
 builtin groups to keyword color and keeps `cppType` as a keyword fallback for
 builtin C++ types not listed by the plugin.
+
+### Python syntax profile
+
+- Profile: `python-syntax`
+- Repository: `vim-python/python-syntax`
+- Repository commit:
+  `2cc00ba72929ea5f9456a26782db57fb4cc56a65`
+- Relevant upstream file: `syntax/python.vim`
+- Snapshot date: 2026-11-15
+
+The repository is not vendored. Its syntax file replaces Vim's coarser native
+Python syntax groups for builtins, calls, exceptions and related constructs.
+The 2020 syntax snapshot predates several modern Python constructs, so the
+optional `after/syntax/python.vim` component restores `match`/`case`, `type`
+aliases and `lazy import` using the current Vim runtime definitions.
 
 ## Official language overlays
 

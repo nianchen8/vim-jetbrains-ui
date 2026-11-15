@@ -37,21 +37,27 @@ Install the repository with vim-plug:
 call plug#begin()
 Plug 'nianchen8/vim-jetbrains-ui'
 Plug 'bfrg/vim-c-cpp-modern'
+Plug 'vim-python/python-syntax'
 call plug#end()
 
 let g:cpp_builtin_types_as_statement = 1
 let g:cpp_member_highlight = 1
 let g:cpp_attributes_highlight = 1
-let g:icls2vim_profile = 'vim-cpp-modern'
+let g:python_highlight_builtins = 1
+let g:python_highlight_func_calls = 1
+let g:python_highlight_class_vars = 1
+let g:python_highlight_exceptions = 1
+let g:python_highlight_operators = 1
+let g:icls2vim_profiles = ['vim-cpp-modern', 'python-syntax']
 ```
 
 Python 3 is required only when running `:ICls2Vim`; loading an already generated
 color scheme does not require Python.
 
-The `vim-cpp-modern` plugin is optional. Without it, the generated color scheme
-remains dependency-free and uses Vim's native C/C++ groups. Enabling the
-`vim-cpp-modern` profile lets the converter distinguish builtin types, STL
-types, namespaces, functions, members and attributes more precisely.
+The syntax plugins and their profiles are optional. Without them, the generated
+color scheme remains dependency-free and uses Vim's native groups. The profiles
+add finer C/C++ and Python groups without imposing a runtime dependency on the
+core color scheme.
 
 ## In Vim
 
@@ -95,10 +101,12 @@ Use `-o/--output` and `--report` to override the destinations, or
 `--no-report` to omit the JSON report.
 
 Use `--profile vim-cpp-modern` when generating a theme that will be used with
-`vim-cpp-modern`:
+the optional syntax profiles:
 
 ```bash
-uv run icls2vim samples/Islands_Dark.icls --profile vim-cpp-modern
+uv run icls2vim samples/Islands_Dark.icls \
+  --profile vim-cpp-modern \
+  --profile python-syntax
 ```
 
 Use `--mappings` to select an alternate external mapping catalog.
@@ -135,9 +143,10 @@ colorscheme islands-dark
 - External mapping catalog, parent XML, and package data included in the wheel
 - In-editor `:ICls2Vim` command with no global shell-command installation
 - Optional `vim-cpp-modern` profile for finer C/C++ syntax groups
+- Optional `python-syntax` profile for finer Python syntax groups
 
-The core scheme has no third-party plugin dependency. The C/C++ enhancement
-profile is opt-in; IDE chrome and other plugin profiles remain outside the
+The core scheme has no third-party plugin dependency. Syntax enhancement
+profiles are opt-in; IDE chrome and other plugin profiles remain outside the
 current scope.
 
 ## Tests

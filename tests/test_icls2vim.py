@@ -148,7 +148,7 @@ class MappingCatalogTests(unittest.TestCase):
         self.assertFalse(optional_groups & set(catalog.group_links))
 
     def test_loads_vim_cpp_modern_profile(self) -> None:
-        catalog = load_mappings(profile="vim-cpp-modern")
+        catalog = load_mappings(profiles=("vim-cpp-modern",))
 
         expected = {
             "cBuiltinType": "keyword",
@@ -166,12 +166,36 @@ class MappingCatalogTests(unittest.TestCase):
             with self.subTest(group=group):
                 self.assertEqual(role, catalog.group_links.get(group))
 
+    def test_loads_python_syntax_profile(self) -> None:
+        catalog = load_mappings(profiles=("python-syntax",))
+
+        expected = {
+            "pythonBuiltinFunc": "function_call",
+            "pythonBuiltinObj": "identifier",
+            "pythonBuiltinType": "type",
+            "pythonExClass": "type",
+            "pythonFunctionCall": "function_call",
+            "pythonNone": "keyword",
+            "pythonSingleton": "constant",
+        }
+        for group, role in expected.items():
+            with self.subTest(group=group):
+                self.assertEqual(role, catalog.group_links.get(group))
+
+    def test_loads_multiple_profiles(self) -> None:
+        catalog = load_mappings(
+            profiles=("vim-cpp-modern", "python-syntax")
+        )
+
+        self.assertEqual("keyword", catalog.group_links["cBuiltinType"])
+        self.assertEqual("type", catalog.group_links["pythonBuiltinType"])
+
     def test_rejects_unknown_mapping_profile(self) -> None:
         with self.assertRaisesRegex(
             icls2vim.ConversionError,
             "unknown mapping profile 'missing'",
         ):
-            load_mappings(profile="missing")
+            load_mappings(profiles=("missing",))
 
     def test_loads_official_markdown_overlay(self) -> None:
         overlay = parse_attribute_overlay(
@@ -434,12 +458,17 @@ class ConversionTests(unittest.TestCase):
                 PARENTS,
                 output,
                 output_name="islands-dark",
-                profile="vim-cpp-modern",
+                profiles=("vim-cpp-modern", "python-syntax"),
             )
             theme = output.read_text(encoding="utf-8")
 
             self.assertIn("highlight! link cBuiltinType Statement", theme)
             self.assertIn("highlight! link cppSTLtype Type", theme)
+            self.assertIn("highlight! link pythonBuiltinType Type", theme)
+            self.assertIn(
+                "highlight! link pythonBuiltinFunc IclsFunctionCall",
+                theme,
+            )
 
     @unittest.skipUnless(shutil.which("vim"), "Vim is required")
     def test_generated_theme_loads_in_vim(self) -> None:
@@ -650,6 +679,89 @@ class NativeLanguageRenderingTests(unittest.TestCase):
         )
 
 
+@unittest.skipUnless(shutil.which("vim"), "Vim is required")
+class PythonSyntaxShimTests(unittest.TestCase):
+    def syntax_groups(self, *, enabled: bool) -> list[str]:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            runtime = root / "runtime"
+            (runtime / "syntax").mkdir(parents=True)
+            (runtime / "syntax" / "python.vim").write_text(
+                "let b:current_syntax = 'python'\n",
+                encoding="utf-8",
+            )
+            result = root / "groups.txt"
+            script = root / "inspect.vim"
+            profile_line = (
+                "let g:icls2vim_profiles = ['python-syntax']"
+                if enabled
+                else "let g:icls2vim_profiles = []"
+            )
+            script.write_text(
+                "\n".join(
+                    [
+                        f"set runtimepath^={REPO_ROOT}",
+                        f"set runtimepath^={REPO_ROOT / 'after'}",
+                        f"set runtimepath^={runtime}",
+                        "filetype plugin indent on",
+                        profile_line,
+                        "syntax on",
+                        "enew",
+                        "call setline(1, [",
+                        "      \\ 'match value:',",
+                        "      \\ 'case True:',",
+                        "      \\ 'type Alias = int',",
+                        "      \\ 'lazy from module import value',",
+                        "      \\ ])",
+                        "setlocal filetype=python",
+                        "setlocal syntax=python",
+                        "syntax sync fromstart",
+                        "call writefile([",
+                        "      \\ synIDattr(synID(1, 1, 1), 'name'),",
+                        "      \\ synIDattr(synID(2, 1, 1), 'name'),",
+                        "      \\ synIDattr(synID(3, 6, 1), 'name'),",
+                        "      \\ synIDattr(synID(4, 1, 1), 'name'),",
+                        f"      \\ ], {json.dumps(str(result))})",
+                        "qa!",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [
+                    str(shutil.which("vim")),
+                    "-Nu",
+                    "NONE",
+                    "-i",
+                    "NONE",
+                    "-n",
+                    "-X",
+                    "-es",
+                    "-S",
+                    str(script),
+                ],
+                check=True,
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+            return result.read_text(encoding="utf-8").splitlines()
+
+    def test_python_profile_restores_match_case(self) -> None:
+        self.assertEqual(
+            [
+                "pythonConditional",
+                "pythonConditional",
+                "pythonType",
+                "pythonInclude",
+            ],
+            self.syntax_groups(enabled=True),
+        )
+
+    def test_python_shim_is_inactive_without_profile(self) -> None:
+        self.assertEqual(["", "", "", ""], self.syntax_groups(enabled=False))
+
+
 @unittest.skipUnless(
     shutil.which("vim") and shutil.which("python3"),
     "Vim and Python are required",
@@ -729,7 +841,8 @@ class VimCommandTests(unittest.TestCase):
                         "syntax on",
                         "runtime plugin/icls2vim.vim",
                         f"let g:icls2vim_colors_dir = '{colors_dir}'",
-                        "let g:icls2vim_profile = 'vim-cpp-modern'",
+                        "let g:icls2vim_profiles = "
+                        "['vim-cpp-modern', 'python-syntax']",
                         f"ICls2Vim {SOURCE}",
                         "call writefile([v:errmsg], '" + str(vim_error) + "')",
                         "qa!",
@@ -767,6 +880,10 @@ class VimCommandTests(unittest.TestCase):
             )
             self.assertIn(
                 "highlight! link cBuiltinType Statement",
+                output.read_text(encoding="utf-8"),
+            )
+            self.assertIn(
+                "highlight! link pythonBuiltinType Type",
                 output.read_text(encoding="utf-8"),
             )
             self.assertEqual(

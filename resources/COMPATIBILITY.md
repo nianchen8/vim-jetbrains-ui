@@ -209,6 +209,27 @@ profile maps those groups to keyword color and leaves native `cType` mapped to
 type color. `cppType` remains a keyword fallback for builtin C++ types not yet
 listed by the plugin.
 
+### `python-syntax` profile
+
+The opt-in `python-syntax` profile maps the plugin's finer Python groups:
+
+| Plugin groups | Vim target |
+| --- | --- |
+| `pythonBuiltinType`, `pythonExClass` | `Type` |
+| `pythonBuiltinFunc` | `IclsFunctionCall` |
+| `pythonBuiltinObj` | `Identifier` |
+| `pythonFunctionCall` | `IclsFunctionCall` |
+| `pythonNone` | `Keyword` |
+| `pythonSingleton` | `Constant` |
+| `pythonImport`, `pythonRaiseFromStatement` | import and keyword roles |
+| string formatting and escape groups | `SpecialChar` |
+| Python syntax-error groups | `Error` |
+
+Vim's native `pythonBuiltin` combines builtin types, functions, objects and
+constants in one group. The plugin separates those concepts so the profile can
+assign the corresponding JetBrains roles. A small opt-in `after/syntax` shim
+restores modern Python soft keywords that the 2020 plugin predates.
+
 ## Approximate subset
 
 - Dotted and bold-dotted underline effects
@@ -260,6 +281,7 @@ The first converter should implement:
 7. A JSON report containing mapped, approximated, plugin-dependent and
    unsupported keys
 8. An opt-in compatibility profile for `vim-cpp-modern`
+9. An opt-in compatibility profile for `python-syntax`
 
 Frontend, Kotlin, Rust, IDE chrome and third-party plugin profiles should be
 added only after the core conversion is verified.
