@@ -1,4 +1,4 @@
-# 0.2.1 acceptance record
+# 0.2.2 acceptance record
 
 ## Environment
 
@@ -36,6 +36,8 @@
 | Markdown | heading, code, quote, link | official overlay groups | pass |
 | C++ semantics | class, function, property, call | Coc semantic tokens | pass |
 | Python semantics | class, method, function, call | Coc semantic tokens | pass |
+| C++ semantic audit | 34 observed `CocSem*` groups | zero unmapped | pass |
+| Python semantic audit | 13 observed `CocSem*` groups | zero unmapped | pass |
 
 ## Conversion command
 
@@ -50,6 +52,15 @@ The acceptance run did not require the global `icls2vim` executable.
 
 The semantic acceptance waits for Coc to initialize and reads the actual Vim
 text properties created by clangd and Pyright.
+
+The semantic audit runs both representative fixtures and rejects unknown
+groups, zero observations and provider startup failures:
+
+```bash
+./tools/audit_semantic.py \
+  tests/fixtures/semantic_audit.cpp \
+  tests/fixtures/semantic_audit.py
+```
 
 Feature-switch acceptance verifies that disabling C++, Python or semantic
 integration removes its profile and runtime plugin/service from startup.

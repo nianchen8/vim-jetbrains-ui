@@ -234,19 +234,27 @@ roles:
 | Coc groups | Target |
 | --- | --- |
 | `CocSemTypeClass`, `CocSemTypeStruct`, `CocSemTypeType` | type |
+| `CocSemTypeModTypeDeduced` | type |
 | `CocSemTypeParameter`, `CocSemTypeTypeParameter` | parameter and type parameter |
+| `CocSemTypeModTypeParameterDeclaration`, `CocSemTypeModTypeParameterClassScope` | type parameter |
 | `CocSemTypeVariable` | local variable |
+| `CocSemTypeModVariableDeclaration`, `CocSemTypeModVariableFunctionScope`, `CocSemTypeModVariableReadonly` | local variable |
 | `CocSemTypeProperty`, `CocSemTypeEnumMember` | field and enum |
+| `CocSemTypeModPropertyDeclaration`, `CocSemTypeModPropertyClassScope` | field |
+| `CocSemTypeModEnumDeclaration`, `CocSemTypeModEnumMemberDeclaration` | enum |
 | `CocSemTypeFunction`, `CocSemTypeMethod` | function call and method |
 | `CocSemTypeModFunctionDeclaration`, `CocSemTypeModFunctionDefinition` | function declaration |
-| `CocSemTypeModMethodDeclaration`, `CocSemTypeModMethodDefinition` | method |
+| `CocSemTypeModMethodDeclaration`, `CocSemTypeModMethodDefinition`, `CocSemTypeModMethodClassScope`, `CocSemTypeModMethodReadonly` | method |
+| `CocSemTypeNamespace`, `CocSemTypeModNamespaceDeclaration`, `CocSemTypeModNamespaceGlobalScope` | namespace |
+| `CocSemTypeBracket` | delimiter |
 | `CocSemTypeKeyword`, `CocSemTypeModifier` | keyword |
 | `CocSemTypeComment`, `CocSemTypeString`, `CocSemTypeNumber` | lexical roles |
 | `CocSemTypeDecorator` | annotation |
 
 coc applies changed semantic tokens as Vim text properties. The profile also
 maps declaration, definition, class-scope and function-scope modifier groups so
-specific combos take precedence over their base token types.
+specific combos take precedence over their base token types. The representative
+clangd and Pyright audit fixtures are kept under `tests/fixtures/`.
 
 ## Approximate subset
 

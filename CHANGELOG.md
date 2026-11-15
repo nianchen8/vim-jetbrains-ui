@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.2 - 2026-11-15
+
+### Added
+
+- Automated audit of every `CocSem*` group emitted by representative C++ and
+  Python source files.
+- Coverage for declaration, scope, readonly and deduced coc semantic groups
+  observed from clangd.
+
+### Verified
+
+- C++ audit: 34 of 34 observed groups mapped.
+- Python audit: 13 of 13 observed groups mapped.
+- Removing a mapping or suppressing semantic-token collection makes the audit
+  fail.
+
 ## 0.2.1 - 2026-11-15
 
 ### Added

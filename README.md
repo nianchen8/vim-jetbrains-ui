@@ -3,8 +3,8 @@
 Convert a JetBrains `.icls` editor color scheme and its parent schemes into a
 standalone Vim color scheme.
 
-Current release: `0.2.1`. See [`CHANGELOG.md`](CHANGELOG.md) and the
-[`0.2.1 acceptance record`](resources/ACCEPTANCE.md).
+Current release: `0.2.2`. See [`CHANGELOG.md`](CHANGELOG.md) and the
+[`0.2.2 acceptance record`](resources/ACCEPTANCE.md).
 
 The repository is also a Vim plugin, so conversion can run from inside Vim.
 The generated color scheme has no runtime dependency on Python or another Vim
@@ -198,3 +198,12 @@ The script checks startup theme loading, profiles, representative C/C++/Python/
 Markdown token styles, 256-color fallbacks and `:ICls2Vim` generation. Add
 `--verbose` to print every accepted token. Add `--semantic` to wait for Coc and
 verify clangd/Pyright semantic tokens.
+
+Audit every `CocSem*` group emitted by real source files:
+
+```bash
+./tools/audit_semantic.py path/to/file.cpp path/to/module.py
+```
+
+The audit fails if an observed semantic highlight group has no
+`semantic-coc` profile mapping or if Coc emits no semantic groups at all.

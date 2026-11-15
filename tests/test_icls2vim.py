@@ -194,13 +194,25 @@ class MappingCatalogTests(unittest.TestCase):
         catalog = load_mappings(profiles=("semantic-coc",))
 
         expected = {
+            "CocSemTypeBracket": "delimiter",
             "CocSemTypeClass": "type",
+            "CocSemTypeEnumMember": "enum",
             "CocSemTypeFunction": "function_call",
+            "CocSemTypeModEnumDeclaration": "enum",
+            "CocSemTypeModEnumMemberDeclaration": "enum",
             "CocSemTypeModFunctionDeclaration": "function",
             "CocSemTypeModFunctionGlobalScope": "function_call",
+            "CocSemTypeModMethodClassScope": "method",
+            "CocSemTypeModMethodReadonly": "method",
+            "CocSemTypeModNamespaceDeclaration": "namespace",
+            "CocSemTypeModNamespaceGlobalScope": "namespace",
             "CocSemTypeParameter": "parameter",
             "CocSemTypeProperty": "field",
+            "CocSemTypeModTypeDeduced": "type",
+            "CocSemTypeModTypeParameterClassScope": "type_parameter",
+            "CocSemTypeModTypeParameterDeclaration": "type_parameter",
             "CocSemTypeVariable": "local_variable",
+            "CocSemTypeModVariableReadonly": "local_variable",
         }
         for group, role in expected.items():
             with self.subTest(group=group):
