@@ -166,17 +166,16 @@ class MappingCatalogTests(unittest.TestCase):
             with self.subTest(group=group):
                 self.assertEqual(role, catalog.group_links.get(group))
 
-    def test_loads_python_syntax_profile(self) -> None:
-        catalog = load_mappings(profiles=("python-syntax",))
+    def test_loads_python_enhanced_profile(self) -> None:
+        catalog = load_mappings(profiles=("python-enhanced",))
 
         expected = {
             "pythonBuiltinFunc": "function_call",
             "pythonBuiltinObj": "identifier",
             "pythonBuiltinType": "type",
-            "pythonExClass": "type",
-            "pythonFunctionCall": "function_call",
+            "pythonEllipsis": "operator",
+            "pythonExceptions": "type",
             "pythonNone": "keyword",
-            "pythonSingleton": "constant",
         }
         for group, role in expected.items():
             with self.subTest(group=group):
@@ -184,7 +183,7 @@ class MappingCatalogTests(unittest.TestCase):
 
     def test_loads_multiple_profiles(self) -> None:
         catalog = load_mappings(
-            profiles=("vim-cpp-modern", "python-syntax")
+            profiles=("vim-cpp-modern", "python-enhanced")
         )
 
         self.assertEqual("keyword", catalog.group_links["cBuiltinType"])
@@ -458,7 +457,7 @@ class ConversionTests(unittest.TestCase):
                 PARENTS,
                 output,
                 output_name="islands-dark",
-                profiles=("vim-cpp-modern", "python-syntax"),
+                profiles=("vim-cpp-modern", "python-enhanced"),
             )
             theme = output.read_text(encoding="utf-8")
 
@@ -468,6 +467,78 @@ class ConversionTests(unittest.TestCase):
             self.assertIn(
                 "highlight! link pythonBuiltinFunc IclsFunctionCall",
                 theme,
+            )
+
+    @unittest.skipUnless(shutil.which("vim"), "Vim is required")
+    def test_python_profile_reapplies_links_after_native_syntax(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            icls2vim.convert_file(
+                SOURCE,
+                PARENTS,
+                root / "colors" / "islands-dark.vim",
+                output_name="islands-dark",
+                profiles=("python-enhanced",),
+            )
+            result = root / "colors.txt"
+            script = root / "inspect.vim"
+            script.write_text(
+                "\n".join(
+                    [
+                        "set nocompatible",
+                        f"set runtimepath^={root}",
+                        f"set runtimepath+={REPO_ROOT / 'after'}",
+                        "filetype plugin indent on",
+                        "let g:icls2vim_profiles = ['python-enhanced']",
+                        "syntax on",
+                        "colorscheme islands-dark",
+                        "enew",
+                        "call setline(1, ['int print True None'])",
+                        "setlocal filetype=python",
+                        "setlocal syntax=python",
+                        "syntax sync fromstart",
+                        "let s:rows = []",
+                        "for s:item in [[1, 'int'], [5, 'print'], [11, 'True'], [16, 'None']]",
+                        "  let s:id = synID(1, s:item[0], 1)",
+                        "  let s:trans = synIDtrans(s:id)",
+                        "  call add(s:rows, join([s:item[1],",
+                        "        \\ synIDattr(s:id, 'name'),",
+                        "        \\ synIDattr(s:trans, 'name'),",
+                        "        \\ synIDattr(s:trans, 'fg#', 'gui')], '|'))",
+                        "endfor",
+                        f"call writefile(s:rows, {json.dumps(str(result))})",
+                        "qa!",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [
+                    str(shutil.which("vim")),
+                    "-Nu",
+                    "NONE",
+                    "-i",
+                    "NONE",
+                    "-n",
+                    "-X",
+                    "-es",
+                    "-S",
+                    str(script),
+                ],
+                check=True,
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertEqual(
+                [
+                    "int|pythonBuiltinType|Type|#bcbec4",
+                    "print|pythonBuiltinFunc|IclsFunctionCall|#bcbec4",
+                    "True|pythonBoolean|Statement|#cf8e6d",
+                    "None|pythonNone|Statement|#cf8e6d",
+                ],
+                result.read_text(encoding="utf-8").splitlines(),
             )
 
     @unittest.skipUnless(shutil.which("vim"), "Vim is required")
@@ -680,47 +751,44 @@ class NativeLanguageRenderingTests(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("vim"), "Vim is required")
-class PythonSyntaxShimTests(unittest.TestCase):
+class PythonEnhancedProfileTests(unittest.TestCase):
     def syntax_groups(self, *, enabled: bool) -> list[str]:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             runtime = root / "runtime"
             (runtime / "syntax").mkdir(parents=True)
             (runtime / "syntax" / "python.vim").write_text(
+                "syntax keyword pythonBuiltin int print\n"
+                "syntax keyword pythonConstant None\n"
                 "let b:current_syntax = 'python'\n",
                 encoding="utf-8",
             )
             result = root / "groups.txt"
             script = root / "inspect.vim"
             profile_line = (
-                "let g:icls2vim_profiles = ['python-syntax']"
+                "let g:icls2vim_profiles = ['python-enhanced']"
                 if enabled
                 else "let g:icls2vim_profiles = []"
             )
             script.write_text(
                 "\n".join(
                     [
+                        "set nocompatible",
                         f"set runtimepath^={REPO_ROOT}",
-                        f"set runtimepath^={REPO_ROOT / 'after'}",
                         f"set runtimepath^={runtime}",
+                        f"set runtimepath+={REPO_ROOT / 'after'}",
                         "filetype plugin indent on",
                         profile_line,
                         "syntax on",
                         "enew",
-                        "call setline(1, [",
-                        "      \\ 'match value:',",
-                        "      \\ 'case True:',",
-                        "      \\ 'type Alias = int',",
-                        "      \\ 'lazy from module import value',",
-                        "      \\ ])",
+                        "call setline(1, ['int print None'])",
                         "setlocal filetype=python",
                         "setlocal syntax=python",
                         "syntax sync fromstart",
                         "call writefile([",
                         "      \\ synIDattr(synID(1, 1, 1), 'name'),",
-                        "      \\ synIDattr(synID(2, 1, 1), 'name'),",
-                        "      \\ synIDattr(synID(3, 6, 1), 'name'),",
-                        "      \\ synIDattr(synID(4, 1, 1), 'name'),",
+                        "      \\ synIDattr(synID(1, 5, 1), 'name'),",
+                        "      \\ synIDattr(synID(1, 11, 1), 'name'),",
                         f"      \\ ], {json.dumps(str(result))})",
                         "qa!",
                     ]
@@ -747,19 +815,21 @@ class PythonSyntaxShimTests(unittest.TestCase):
             )
             return result.read_text(encoding="utf-8").splitlines()
 
-    def test_python_profile_restores_match_case(self) -> None:
+    def test_python_profile_splits_builtin_groups(self) -> None:
         self.assertEqual(
             [
-                "pythonConditional",
-                "pythonConditional",
-                "pythonType",
-                "pythonInclude",
+                "pythonBuiltinType",
+                "pythonBuiltinFunc",
+                "pythonNone",
             ],
             self.syntax_groups(enabled=True),
         )
 
-    def test_python_shim_is_inactive_without_profile(self) -> None:
-        self.assertEqual(["", "", "", ""], self.syntax_groups(enabled=False))
+    def test_python_profile_is_inactive_by_default(self) -> None:
+        self.assertEqual(
+            ["pythonBuiltin", "pythonBuiltin", "pythonConstant"],
+            self.syntax_groups(enabled=False),
+        )
 
 
 @unittest.skipUnless(
@@ -842,7 +912,7 @@ class VimCommandTests(unittest.TestCase):
                         "runtime plugin/icls2vim.vim",
                         f"let g:icls2vim_colors_dir = '{colors_dir}'",
                         "let g:icls2vim_profiles = "
-                        "['vim-cpp-modern', 'python-syntax']",
+                        "['vim-cpp-modern', 'python-enhanced']",
                         f"ICls2Vim {SOURCE}",
                         "call writefile([v:errmsg], '" + str(vim_error) + "')",
                         "qa!",

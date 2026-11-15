@@ -37,27 +37,21 @@ Install the repository with vim-plug:
 call plug#begin()
 Plug 'nianchen8/vim-jetbrains-ui'
 Plug 'bfrg/vim-c-cpp-modern'
-Plug 'vim-python/python-syntax'
 call plug#end()
 
 let g:cpp_builtin_types_as_statement = 1
 let g:cpp_member_highlight = 1
 let g:cpp_attributes_highlight = 1
-let g:python_highlight_builtins = 1
-let g:python_highlight_func_calls = 1
-let g:python_highlight_class_vars = 1
-let g:python_highlight_exceptions = 1
-let g:python_highlight_operators = 1
-let g:icls2vim_profiles = ['vim-cpp-modern', 'python-syntax']
+let g:icls2vim_profiles = ['vim-cpp-modern', 'python-enhanced']
 ```
 
 Python 3 is required only when running `:ICls2Vim`; loading an already generated
 color scheme does not require Python.
 
-The syntax plugins and their profiles are optional. Without them, the generated
-color scheme remains dependency-free and uses Vim's native groups. The profiles
-add finer C/C++ and Python groups without imposing a runtime dependency on the
-core color scheme.
+The syntax profiles are optional. Without them, the generated color scheme
+remains dependency-free and uses Vim's native groups. The C/C++ profile uses an
+external syntax plugin; the Python profile extends Vim's maintained native
+syntax through `after/syntax` and does not require an external plugin.
 
 ## In Vim
 
@@ -106,7 +100,7 @@ the optional syntax profiles:
 ```bash
 uv run icls2vim samples/Islands_Dark.icls \
   --profile vim-cpp-modern \
-  --profile python-syntax
+  --profile python-enhanced
 ```
 
 Use `--mappings` to select an alternate external mapping catalog.
@@ -143,10 +137,10 @@ colorscheme islands-dark
 - External mapping catalog, parent XML, and package data included in the wheel
 - In-editor `:ICls2Vim` command with no global shell-command installation
 - Optional `vim-cpp-modern` profile for finer C/C++ syntax groups
-- Optional `python-syntax` profile for finer Python syntax groups
+- Optional `python-enhanced` profile for finer Python builtin groups
 
 The core scheme has no third-party plugin dependency. Syntax enhancement
-profiles are opt-in; IDE chrome and other plugin profiles remain outside the
+profiles are opt-in; IDE chrome and further plugin profiles remain outside the
 current scope.
 
 ## Tests

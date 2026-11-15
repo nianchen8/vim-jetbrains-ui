@@ -678,33 +678,14 @@
         "cppTemplateKeyword": "keyword"
       }
     },
-    "python-syntax": {
+    "python-enhanced": {
       "group_links": {
         "pythonBuiltinFunc": "function_call",
         "pythonBuiltinObj": "identifier",
         "pythonBuiltinType": "type",
-        "pythonBytesContent": "string",
-        "pythonBytesError": "error",
-        "pythonBytesEscape": "string_escape",
-        "pythonBytesEscapeError": "error",
-        "pythonDottedName": "annotation",
-        "pythonExClass": "type",
-        "pythonFunctionCall": "function_call",
-        "pythonHexError": "error",
-        "pythonImport": "preprocessor",
-        "pythonIndentError": "error",
-        "pythonNone": "keyword",
-        "pythonNumberError": "error",
-        "pythonOctError": "error",
-        "pythonRaiseFromStatement": "keyword",
-        "pythonRawEscape": "string_escape",
-        "pythonSingleton": "constant",
-        "pythonSpaceError": "error",
-        "pythonStrFormat": "string_escape",
-        "pythonStrFormatting": "string_escape",
-        "pythonStrTemplate": "string_escape",
-        "pythonUniEscape": "string_escape",
-        "pythonUniEscapeError": "error"
+        "pythonEllipsis": "operator",
+        "pythonExceptions": "type",
+        "pythonNone": "keyword"
       }
     }
   }

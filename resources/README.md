@@ -63,7 +63,7 @@ The resource path inside the JAR is `DefaultColorSchemesManager.xml`.
 
 - Path: `src/icls2vim/data/mappings.json`
 - Version: 1
-- SHA-256: `34f299b1b2fb3772fc11cbd386a8b27db87d1b265044783752b756d31e20b346`
+- SHA-256: `ea48b62f6b719226a2199ccb6a3e690a0721586a32b41a23c301346a98bcf9bb`
 
 This file contains the editable JetBrains-to-Vim role mapping and C/C++ group
 links. It is package data and is not generated during conversion.
@@ -89,20 +89,18 @@ native `cType`, which may contain library typedefs. It remaps the explicit
 builtin groups to keyword color and keeps `cppType` as a keyword fallback for
 builtin C++ types not listed by the plugin.
 
-### Python syntax profile
+### Python enhanced profile
 
-- Profile: `python-syntax`
-- Repository: `vim-python/python-syntax`
-- Repository commit:
-  `2cc00ba72929ea5f9456a26782db57fb4cc56a65`
-- Relevant upstream file: `syntax/python.vim`
-- Snapshot date: 2026-11-15
+- Profile: `python-enhanced`
+- Base syntax: Vim runtime `syntax/python.vim`
+- Recorded Vim runtime: 9.2
+- Native syntax last change: 2026-09-11
+- Local component: `after/syntax/python.vim`
 
-The repository is not vendored. Its syntax file replaces Vim's coarser native
-Python syntax groups for builtins, calls, exceptions and related constructs.
-The 2020 syntax snapshot predates several modern Python constructs, so the
-optional `after/syntax/python.vim` component restores `match`/`case`, `type`
-aliases and `lazy import` using the current Vim runtime definitions.
+Vim's maintained syntax already covers modern Python, while its single
+`pythonBuiltin` group combines builtin types, functions and objects. The local
+component splits that group without replacing the maintained syntax file.
+No third-party Python syntax plugin is required.
 
 ## Official language overlays
 
