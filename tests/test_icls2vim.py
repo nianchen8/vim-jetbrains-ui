@@ -116,6 +116,38 @@ class MappingCatalogTests(unittest.TestCase):
             with self.subTest(group=group):
                 self.assertEqual(role, catalog.group_links.get(group))
 
+    def test_native_python_group_links(self) -> None:
+        expected = {
+            "pythonAsync": "keyword",
+            "pythonBoolean": "keyword",
+            "pythonBytes": "string",
+            "pythonClass": "type",
+            "pythonClassVar": "parameter",
+            "pythonComment": "comment",
+            "pythonConditional": "keyword",
+            "pythonConstant": "constant",
+            "pythonDecorator": "annotation",
+            "pythonDecoratorName": "annotation",
+            "pythonEscape": "string_escape",
+            "pythonException": "keyword",
+            "pythonFString": "string",
+            "pythonFStringDelimiter": "string_escape",
+            "pythonFunction": "function",
+            "pythonInclude": "preprocessor",
+            "pythonOperator": "operator",
+            "pythonRawString": "string",
+            "pythonRepeat": "keyword",
+            "pythonStatement": "keyword",
+            "pythonString": "string",
+            "pythonTodo": "todo",
+            "pythonType": "type",
+            "pythonUnicodeEscape": "string_escape",
+        }
+        catalog = load_mappings()
+        for group, role in expected.items():
+            with self.subTest(group=group):
+                self.assertEqual(role, catalog.group_links.get(group))
+
 
 class SchemeResolutionTests(unittest.TestCase):
     def test_resolves_three_layer_chain(self) -> None:
