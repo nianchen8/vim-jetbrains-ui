@@ -1,0 +1,507 @@
+{
+  "version": 1,
+  "roles": {
+    "text": {
+      "keys": [
+        "TEXT"
+      ],
+      "groups": [
+        "Normal"
+      ]
+    },
+    "identifier": {
+      "keys": [
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "Identifier"
+      ]
+    },
+    "local_variable": {
+      "keys": [
+        "DEFAULT_LOCAL_VARIABLE",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsLocalVariable"
+      ]
+    },
+    "parameter": {
+      "keys": [
+        "DEFAULT_PARAMETER",
+        "DEFAULT_LOCAL_VARIABLE",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsParameter"
+      ]
+    },
+    "reassigned_local_variable": {
+      "keys": [
+        "DEFAULT_REASSIGNED_LOCAL_VARIABLE",
+        "DEFAULT_LOCAL_VARIABLE",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsReassignedLocalVariable"
+      ]
+    },
+    "reassigned_parameter": {
+      "keys": [
+        "DEFAULT_REASSIGNED_PARAMETER",
+        "DEFAULT_PARAMETER",
+        "DEFAULT_LOCAL_VARIABLE",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsReassignedParameter"
+      ]
+    },
+    "field": {
+      "keys": [
+        "DEFAULT_INSTANCE_FIELD",
+        "INSTANCE_FIELD_ATTRIBUTES",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsField"
+      ]
+    },
+    "static_field": {
+      "keys": [
+        "DEFAULT_STATIC_FIELD",
+        "STATIC_FIELD_ATTRIBUTES",
+        "DEFAULT_INSTANCE_FIELD",
+        "INSTANCE_FIELD_ATTRIBUTES",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsStaticField"
+      ]
+    },
+    "function": {
+      "keys": [
+        "DEFAULT_FUNCTION_DECLARATION",
+        "DEFAULT_FUNCTION_CALL",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "Function"
+      ]
+    },
+    "function_call": {
+      "keys": [
+        "DEFAULT_FUNCTION_CALL",
+        "DEFAULT_FUNCTION_DECLARATION",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsFunctionCall"
+      ]
+    },
+    "method": {
+      "keys": [
+        "DEFAULT_INSTANCE_METHOD",
+        "DEFAULT_STATIC_METHOD",
+        "DEFAULT_FUNCTION_DECLARATION",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsMethod"
+      ]
+    },
+    "type": {
+      "keys": [
+        "DEFAULT_CLASS_REFERENCE",
+        "DEFAULT_PREDEFINED_SYMBOL",
+        "DEFAULT_KEYWORD",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "Type",
+        "Typedef"
+      ]
+    },
+    "type_parameter": {
+      "keys": [
+        "TYPE_PARAMETER_NAME_ATTRIBUTES",
+        "DEFAULT_CLASS_REFERENCE",
+        "DEFAULT_KEYWORD"
+      ],
+      "groups": [
+        "IclsTypeParameter"
+      ]
+    },
+    "namespace": {
+      "keys": [
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsNamespace"
+      ]
+    },
+    "keyword": {
+      "keys": [
+        "DEFAULT_KEYWORD",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "Statement",
+        "Keyword",
+        "Conditional",
+        "Repeat",
+        "StorageClass",
+        "Structure",
+        "Exception",
+        "Special",
+        "Boolean"
+      ]
+    },
+    "preprocessor": {
+      "keys": [
+        "DEFAULT_KEYWORD",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "PreProc",
+        "Include",
+        "PreCondit"
+      ]
+    },
+    "macro": {
+      "keys": [
+        "DEFAULT_METADATA",
+        "DEFAULT_KEYWORD",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "Define",
+        "Macro"
+      ]
+    },
+    "enum": {
+      "keys": [
+        "DEFAULT_CONSTANT",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsEnum"
+      ]
+    },
+    "label": {
+      "keys": [
+        "DEFAULT_LABEL",
+        "TEXT"
+      ],
+      "groups": [
+        "Label"
+      ]
+    },
+    "constant": {
+      "keys": [
+        "DEFAULT_CONSTANT",
+        "DEFAULT_IDENTIFIER",
+        "TEXT"
+      ],
+      "groups": [
+        "Constant"
+      ]
+    },
+    "string": {
+      "keys": [
+        "DEFAULT_STRING",
+        "TEXT"
+      ],
+      "groups": [
+        "String",
+        "Character"
+      ]
+    },
+    "number": {
+      "keys": [
+        "DEFAULT_NUMBER",
+        "TEXT"
+      ],
+      "groups": [
+        "Number",
+        "Float"
+      ]
+    },
+    "comment": {
+      "keys": [
+        "DEFAULT_LINE_COMMENT",
+        "DEFAULT_BLOCK_COMMENT",
+        "DEFAULT_DOC_COMMENT",
+        "TEXT"
+      ],
+      "groups": [
+        "Comment"
+      ]
+    },
+    "doc_comment": {
+      "keys": [
+        "DEFAULT_DOC_COMMENT",
+        "DEFAULT_LINE_COMMENT",
+        "DEFAULT_BLOCK_COMMENT",
+        "TEXT"
+      ],
+      "groups": [
+        "SpecialComment"
+      ]
+    },
+    "doc_tag": {
+      "keys": [
+        "DEFAULT_DOC_COMMENT_TAG",
+        "DEFAULT_DOC_COMMENT",
+        "DEFAULT_LINE_COMMENT",
+        "DEFAULT_BLOCK_COMMENT",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsDocTag"
+      ]
+    },
+    "doc_markup": {
+      "keys": [
+        "DEFAULT_DOC_MARKUP",
+        "DEFAULT_DOC_COMMENT",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsDocMarkup"
+      ]
+    },
+    "operator": {
+      "keys": [
+        "DEFAULT_OPERATION_SIGN",
+        "TEXT"
+      ],
+      "groups": [
+        "Operator"
+      ]
+    },
+    "delimiter": {
+      "keys": [
+        "DEFAULT_BRACES",
+        "DEFAULT_PARENTHS",
+        "DEFAULT_BRACKETS",
+        "DEFAULT_COMMA",
+        "DEFAULT_DOT",
+        "DEFAULT_SEMICOLON",
+        "DEFAULT_OPERATION_SIGN",
+        "TEXT"
+      ],
+      "groups": [
+        "Delimiter"
+      ]
+    },
+    "string_escape": {
+      "keys": [
+        "DEFAULT_VALID_STRING_ESCAPE",
+        "DEFAULT_STRING",
+        "TEXT"
+      ],
+      "groups": [
+        "SpecialChar"
+      ]
+    },
+    "invalid_escape": {
+      "keys": [
+        "DEFAULT_INVALID_STRING_ESCAPE",
+        "BAD_CHARACTER",
+        "ERRORS_ATTRIBUTES"
+      ],
+      "groups": [
+        "IclsInvalidEscape"
+      ]
+    },
+    "tag": {
+      "keys": [
+        "DEFAULT_TAG",
+        "DEFAULT_KEYWORD",
+        "TEXT"
+      ],
+      "groups": [
+        "Tag"
+      ]
+    },
+    "annotation": {
+      "keys": [
+        "ANNOTATION_NAME_ATTRIBUTES",
+        "ANNOTATION_ATTRIBUTE_NAME_ATTRIBUTES",
+        "DEFAULT_TAG",
+        "DEFAULT_KEYWORD",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsAnnotation"
+      ]
+    },
+    "error": {
+      "keys": [
+        "ERRORS_ATTRIBUTES",
+        "TEXT_STYLE_ERROR",
+        "RUNTIME_ERROR",
+        "BAD_CHARACTER",
+        "WRONG_REFERENCES_ATTRIBUTES"
+      ],
+      "groups": [
+        "Error",
+        "ErrorMsg",
+        "ErrorText"
+      ]
+    },
+    "warning": {
+      "keys": [
+        "WARNING_ATTRIBUTES",
+        "TEXT_STYLE_WARNING"
+      ],
+      "groups": [
+        "WarningMsg",
+        "WarningText"
+      ]
+    },
+    "todo": {
+      "keys": [
+        "TODO_DEFAULT_ATTRIBUTES",
+        "TODO_ATTRIBUTES"
+      ],
+      "groups": [
+        "Todo"
+      ]
+    },
+    "hyperlink": {
+      "keys": [
+        "HYPERLINK_ATTRIBUTES",
+        "FOLLOWED_HYPERLINK_ATTRIBUTES"
+      ],
+      "groups": [
+        "Underlined"
+      ]
+    },
+    "search": {
+      "keys": [
+        "SEARCH_RESULT_ATTRIBUTES"
+      ],
+      "groups": [
+        "Search"
+      ]
+    },
+    "search_current": {
+      "keys": [
+        "TEXT_SEARCH_RESULT_ATTRIBUTES"
+      ],
+      "groups": [
+        "IncSearch",
+        "CurSearch"
+      ]
+    },
+    "matched_brace": {
+      "keys": [
+        "MATCHED_BRACE_ATTRIBUTES"
+      ],
+      "groups": [
+        "MatchParen"
+      ]
+    },
+    "unmatched_brace": {
+      "keys": [
+        "UNMATCHED_BRACE_ATTRIBUTES"
+      ],
+      "groups": [
+        "IclsUnmatchedBrace"
+      ]
+    },
+    "folded": {
+      "keys": [
+        "FOLDED_TEXT_ATTRIBUTES"
+      ],
+      "groups": [
+        "Folded"
+      ]
+    },
+    "diff_add": {
+      "keys": [
+        "DIFF_INSERTED"
+      ],
+      "groups": [
+        "DiffAdd"
+      ]
+    },
+    "diff_change": {
+      "keys": [
+        "DIFF_MODIFIED"
+      ],
+      "groups": [
+        "DiffChange"
+      ]
+    },
+    "diff_text": {
+      "keys": [
+        "DIFF_CONFLICT"
+      ],
+      "groups": [
+        "DiffText"
+      ]
+    },
+    "diff_delete": {
+      "keys": [
+        "DIFF_DELETED"
+      ],
+      "groups": [
+        "DiffDelete"
+      ]
+    }
+  },
+  "group_links": {
+    "cIdentifier": "identifier",
+    "cType": "type",
+    "cStorageClass": "keyword",
+    "cStructure": "keyword",
+    "cTypedef": "type",
+    "cInclude": "preprocessor",
+    "cIncluded": "string",
+    "cPreProc": "preprocessor",
+    "cPreCondit": "preprocessor",
+    "cDefine": "macro",
+    "cConstant": "constant",
+    "cNumber": "number",
+    "cFloat": "number",
+    "cString": "string",
+    "cCharacter": "string",
+    "cSpecial": "string_escape",
+    "cSpecialCharacter": "string_escape",
+    "cSpecialError": "invalid_escape",
+    "cBoolean": "keyword",
+    "cppType": "type",
+    "cppStorageClass": "keyword",
+    "cppStructure": "keyword",
+    "cppModifier": "keyword",
+    "cppAccess": "keyword",
+    "cppStatement": "keyword",
+    "cppExceptions": "keyword",
+    "cppBoolean": "keyword",
+    "cppConstant": "constant",
+    "cppNumber": "number",
+    "cppFloat": "number",
+    "cppString": "string",
+    "cppRawString": "string",
+    "cppCharacter": "string"
+  }
+}
