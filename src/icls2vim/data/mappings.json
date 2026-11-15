@@ -653,7 +653,6 @@
     "vim-cpp-modern": {
       "group_links": {
         "cBuiltinType": "keyword",
-        "cType": "keyword",
         "cppBuiltinType": "keyword",
         "cppType": "keyword",
         "cMemberAccess": "operator",

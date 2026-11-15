@@ -42,7 +42,7 @@ call plug#end()
 let g:cpp_builtin_types_as_statement = 1
 let g:cpp_member_highlight = 1
 let g:cpp_attributes_highlight = 1
-let g:icls2vim_profiles = ['vim-cpp-modern']
+let g:icls2vim_profile = 'vim-cpp-modern'
 ```
 
 Python 3 is required only when running `:ICls2Vim`; loading an already generated

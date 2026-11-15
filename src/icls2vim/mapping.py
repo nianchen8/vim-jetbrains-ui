@@ -27,7 +27,7 @@ class MappingCatalog:
 
 def load_mappings(
     path: Path = DEFAULT_MAPPING_RESOURCE,
-    profiles: tuple[str, ...] = (),
+    profile: str | None = None,
 ) -> MappingCatalog:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -47,11 +47,11 @@ def load_mappings(
 
     group_links = dict(data.get("group_links", {}))
     profile_data = data.get("profiles", {})
-    for profile_name in profiles:
-        profile = profile_data.get(profile_name)
-        if profile is None:
-            raise ConversionError(f"unknown mapping profile {profile_name!r}")
-        group_links.update(profile.get("group_links", {}))
+    if profile:
+        profile_entry = profile_data.get(profile)
+        if profile_entry is None:
+            raise ConversionError(f"unknown mapping profile {profile!r}")
+        group_links.update(profile_entry.get("group_links", {}))
 
     for group, role_name in group_links.items():
         if role_name not in roles:

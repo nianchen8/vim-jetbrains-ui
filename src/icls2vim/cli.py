@@ -31,10 +31,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--profile",
-        action="append",
-        default=[],
-        dest="profiles",
-        help="enable an optional mapping profile (repeatable)",
+        help="enable an optional mapping profile",
     )
     parser.add_argument(
         "-V",
@@ -83,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
             report_path=args.report,
             write_default_report=not args.no_report,
             mapping_path=args.mappings,
-            profiles=tuple(args.profiles),
+            profile=args.profile,
         )
     except ConversionError as error:
         print(f"icls2vim: {error}", file=sys.stderr)

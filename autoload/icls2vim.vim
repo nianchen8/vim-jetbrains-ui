@@ -32,9 +32,9 @@ function! icls2vim#convert(source) abort
         \ g:,
         \ 'icls2vim_colors_dir',
         \ expand('~/.vim/colors'))
-  let l:profiles = get(g:, 'icls2vim_profiles', [])
-  if type(l:profiles) != v:t_list
-    echoerr 'icls2vim: g:icls2vim_profiles must be a list'
+  let l:profile = get(g:, 'icls2vim_profile', '')
+  if type(l:profile) != v:t_string
+    echoerr 'icls2vim: g:icls2vim_profile must be a string'
     return
   endif
   let l:launcher = s:plugin_root . '/bin/icls2vim'
@@ -43,9 +43,9 @@ function! icls2vim#convert(source) abort
         \ l:launcher,
         \ l:source,
         \ ]
-  for l:profile in l:profiles
+  if !empty(l:profile)
     call extend(l:command, ['--profile', l:profile])
-  endfor
+  endif
   call extend(l:command, [
         \ '--output-dir',
         \ l:colors_dir,

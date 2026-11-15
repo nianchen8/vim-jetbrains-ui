@@ -203,9 +203,11 @@ syntax groups:
 | `cppAttribute`, `cppAttributeBrackets` | annotation and delimiter groups |
 
 Vim's native `cType` and `cppType` cover several builtin and library types in
-one group. The profile remaps them to keyword color as a deliberate
-approximation while the syntax plugin supplies the finer STL and identifier
-groups.
+one group. With `g:cpp_builtin_types_as_statement` enabled, the plugin promotes
+the covered C/C++ builtin types to `cBuiltinType` and `cppBuiltinType`. The
+profile maps those groups to keyword color and leaves native `cType` mapped to
+type color. `cppType` remains a keyword fallback for builtin C++ types not yet
+listed by the plugin.
 
 ## Approximate subset
 

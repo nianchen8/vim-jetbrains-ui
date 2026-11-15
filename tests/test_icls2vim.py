@@ -148,11 +148,11 @@ class MappingCatalogTests(unittest.TestCase):
         self.assertFalse(optional_groups & set(catalog.group_links))
 
     def test_loads_vim_cpp_modern_profile(self) -> None:
-        catalog = load_mappings(profiles=("vim-cpp-modern",))
+        catalog = load_mappings(profile="vim-cpp-modern")
 
         expected = {
             "cBuiltinType": "keyword",
-            "cType": "keyword",
+            "cType": "type",
             "cStructMember": "field",
             "cTypeName": "type",
             "cppBuiltinType": "keyword",
@@ -171,7 +171,7 @@ class MappingCatalogTests(unittest.TestCase):
             icls2vim.ConversionError,
             "unknown mapping profile 'missing'",
         ):
-            load_mappings(profiles=("missing",))
+            load_mappings(profile="missing")
 
     def test_loads_official_markdown_overlay(self) -> None:
         overlay = parse_attribute_overlay(
@@ -434,7 +434,7 @@ class ConversionTests(unittest.TestCase):
                 PARENTS,
                 output,
                 output_name="islands-dark",
-                profiles=("vim-cpp-modern",),
+                profile="vim-cpp-modern",
             )
             theme = output.read_text(encoding="utf-8")
 
@@ -729,7 +729,7 @@ class VimCommandTests(unittest.TestCase):
                         "syntax on",
                         "runtime plugin/icls2vim.vim",
                         f"let g:icls2vim_colors_dir = '{colors_dir}'",
-                        "let g:icls2vim_profiles = ['vim-cpp-modern']",
+                        "let g:icls2vim_profile = 'vim-cpp-modern'",
                         f"ICls2Vim {SOURCE}",
                         "call writefile([v:errmsg], '" + str(vim_error) + "')",
                         "qa!",
