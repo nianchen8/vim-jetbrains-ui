@@ -32,15 +32,25 @@ function! icls2vim#convert(source) abort
         \ g:,
         \ 'icls2vim_colors_dir',
         \ expand('~/.vim/colors'))
+  let l:profiles = get(g:, 'icls2vim_profiles', [])
+  if type(l:profiles) != v:t_list
+    echoerr 'icls2vim: g:icls2vim_profiles must be a list'
+    return
+  endif
   let l:launcher = s:plugin_root . '/bin/icls2vim'
   let l:command = [
         \ l:python,
         \ l:launcher,
         \ l:source,
+        \ ]
+  for l:profile in l:profiles
+    call extend(l:command, ['--profile', l:profile])
+  endfor
+  call extend(l:command, [
         \ '--output-dir',
         \ l:colors_dir,
         \ '--no-report',
-        \ ]
+        \ ])
   let l:output = system(l:command)
   if v:shell_error
     echoerr 'icls2vim: conversion failed: ' . substitute(l:output, '\n', ' ', 'g')

@@ -648,5 +648,36 @@
     "markdownRule": "comment",
     "markdownUrl": "markdown_link",
     "markdownUrlTitle": "string"
+  },
+  "profiles": {
+    "vim-cpp-modern": {
+      "group_links": {
+        "cBuiltinType": "keyword",
+        "cType": "keyword",
+        "cppBuiltinType": "keyword",
+        "cppType": "keyword",
+        "cMemberAccess": "operator",
+        "cStructMember": "field",
+        "cTypeName": "type",
+        "cUserFunction": "function_call",
+        "cUserFunctionPointer": "function",
+        "cppAttribute": "annotation",
+        "cppAttributeBrackets": "delimiter",
+        "cppSTLbool": "keyword",
+        "cppSTLconcept": "type",
+        "cppSTLconstant": "constant",
+        "cppSTLdefine": "macro",
+        "cppSTLenum": "type",
+        "cppSTLexception": "type",
+        "cppSTLfunction": "function_call",
+        "cppSTLios": "function_call",
+        "cppSTLiterator": "type",
+        "cppSTLnamespace": "namespace",
+        "cppSTLtype": "type",
+        "cppSTLtypedef": "type",
+        "cppSTLvariable": "identifier",
+        "cppTemplateKeyword": "keyword"
+      }
+    }
   }
 }

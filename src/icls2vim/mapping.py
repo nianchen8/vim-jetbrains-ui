@@ -25,7 +25,10 @@ class MappingCatalog:
     group_links: dict[str, str]
 
 
-def load_mappings(path: Path = DEFAULT_MAPPING_RESOURCE) -> MappingCatalog:
+def load_mappings(
+    path: Path = DEFAULT_MAPPING_RESOURCE,
+    profiles: tuple[str, ...] = (),
+) -> MappingCatalog:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
@@ -42,7 +45,14 @@ def load_mappings(path: Path = DEFAULT_MAPPING_RESOURCE) -> MappingCatalog:
             raise ConversionError(f"mapping role {name!r} must define keys and groups")
         roles[name] = Role(keys=keys, groups=groups)
 
-    group_links = data.get("group_links", {})
+    group_links = dict(data.get("group_links", {}))
+    profile_data = data.get("profiles", {})
+    for profile_name in profiles:
+        profile = profile_data.get(profile_name)
+        if profile is None:
+            raise ConversionError(f"unknown mapping profile {profile_name!r}")
+        group_links.update(profile.get("group_links", {}))
+
     for group, role_name in group_links.items():
         if role_name not in roles:
             raise ConversionError(
@@ -51,4 +61,4 @@ def load_mappings(path: Path = DEFAULT_MAPPING_RESOURCE) -> MappingCatalog:
 
     if not roles:
         raise ConversionError(f"mapping catalog {path} contains no roles")
-    return MappingCatalog(roles=roles, group_links=dict(group_links))
+    return MappingCatalog(roles=roles, group_links=group_links)

@@ -63,10 +63,30 @@ The resource path inside the JAR is `DefaultColorSchemesManager.xml`.
 
 - Path: `src/icls2vim/data/mappings.json`
 - Version: 1
-- SHA-256: `dd174b86b08bfd26ae0fb33c99b2bec71633cee65c49a1619ed02b044c6045cf`
+- SHA-256: `901792056e10b23bd32fb402fcb0e8741d3e94f2b3b732b9c01bf911dbea73df`
 
 This file contains the editable JetBrains-to-Vim role mapping and C/C++ group
 links. It is package data and is not generated during conversion.
+
+## Optional C/C++ syntax profile
+
+- Profile: `vim-cpp-modern`
+- Repository: `bfrg/vim-c-cpp-modern`
+- Repository commit:
+  `b194a25209ed99ae73175cc5cbc94b2d5684f657`
+- Relevant upstream files:
+  - `after/syntax/c.vim`
+  - `after/syntax/cpp.vim`
+- Snapshot date: 2026-11-15
+
+The repository is not vendored. The optional profile references the syntax
+groups defined by the plugin and remains inactive unless the user explicitly
+lists it in `g:icls2vim_profiles`.
+
+The upstream C++ syntax file defines `cppBuiltinType` only when
+`g:cpp_builtin_types_as_statement` is enabled. Vim's native `cType` group has
+higher priority than the added builtin group, so the profile remaps
+`cType`/`cppType` to keyword color as a documented approximation.
 
 ## Official language overlays
 

@@ -147,6 +147,32 @@ class MappingCatalogTests(unittest.TestCase):
         }
         self.assertFalse(optional_groups & set(catalog.group_links))
 
+    def test_loads_vim_cpp_modern_profile(self) -> None:
+        catalog = load_mappings(profiles=("vim-cpp-modern",))
+
+        expected = {
+            "cBuiltinType": "keyword",
+            "cType": "keyword",
+            "cStructMember": "field",
+            "cTypeName": "type",
+            "cppBuiltinType": "keyword",
+            "cppType": "keyword",
+            "cppSTLbool": "keyword",
+            "cppSTLtype": "type",
+            "cppSTLtypedef": "type",
+            "cppAttribute": "annotation",
+        }
+        for group, role in expected.items():
+            with self.subTest(group=group):
+                self.assertEqual(role, catalog.group_links.get(group))
+
+    def test_rejects_unknown_mapping_profile(self) -> None:
+        with self.assertRaisesRegex(
+            icls2vim.ConversionError,
+            "unknown mapping profile 'missing'",
+        ):
+            load_mappings(profiles=("missing",))
+
     def test_loads_official_markdown_overlay(self) -> None:
         overlay = parse_attribute_overlay(
             REPO_ROOT / "src" / "icls2vim" / "data" / "MarkdownDarcula.xml"
@@ -399,6 +425,21 @@ class ConversionTests(unittest.TestCase):
 
             self.assertEqual(0, exit_code)
             self.assertTrue((output_dir / "islands-dark.vim").is_file())
+
+    def test_generates_optional_cpp_modern_group_links(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "colors" / "islands-dark.vim"
+            icls2vim.convert_file(
+                SOURCE,
+                PARENTS,
+                output,
+                output_name="islands-dark",
+                profiles=("vim-cpp-modern",),
+            )
+            theme = output.read_text(encoding="utf-8")
+
+            self.assertIn("highlight! link cBuiltinType Statement", theme)
+            self.assertIn("highlight! link cppSTLtype Type", theme)
 
     @unittest.skipUnless(shutil.which("vim"), "Vim is required")
     def test_generated_theme_loads_in_vim(self) -> None:
@@ -688,6 +729,7 @@ class VimCommandTests(unittest.TestCase):
                         "syntax on",
                         "runtime plugin/icls2vim.vim",
                         f"let g:icls2vim_colors_dir = '{colors_dir}'",
+                        "let g:icls2vim_profiles = ['vim-cpp-modern']",
                         f"ICls2Vim {SOURCE}",
                         "call writefile([v:errmsg], '" + str(vim_error) + "')",
                         "qa!",
@@ -721,6 +763,10 @@ class VimCommandTests(unittest.TestCase):
             self.assertTrue(output.is_file())
             self.assertIn(
                 "let g:colors_name = 'islands-dark'",
+                output.read_text(encoding="utf-8"),
+            )
+            self.assertIn(
+                "highlight! link cBuiltinType Statement",
                 output.read_text(encoding="utf-8"),
             )
             self.assertEqual(

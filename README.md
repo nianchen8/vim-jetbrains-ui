@@ -34,11 +34,24 @@ src/icls2vim/data/mappings.json
 Install the repository with vim-plug:
 
 ```vim
+call plug#begin()
 Plug 'nianchen8/vim-jetbrains-ui'
+Plug 'bfrg/vim-c-cpp-modern'
+call plug#end()
+
+let g:cpp_builtin_types_as_statement = 1
+let g:cpp_member_highlight = 1
+let g:cpp_attributes_highlight = 1
+let g:icls2vim_profiles = ['vim-cpp-modern']
 ```
 
 Python 3 is required only when running `:ICls2Vim`; loading an already generated
 color scheme does not require Python.
+
+The `vim-cpp-modern` plugin is optional. Without it, the generated color scheme
+remains dependency-free and uses Vim's native C/C++ groups. Enabling the
+`vim-cpp-modern` profile lets the converter distinguish builtin types, STL
+types, namespaces, functions, members and attributes more precisely.
 
 ## In Vim
 
@@ -81,6 +94,13 @@ reports/islands-dark.json
 Use `-o/--output` and `--report` to override the destinations, or
 `--no-report` to omit the JSON report.
 
+Use `--profile vim-cpp-modern` when generating a theme that will be used with
+`vim-cpp-modern`:
+
+```bash
+uv run icls2vim samples/Islands_Dark.icls --profile vim-cpp-modern
+```
+
 Use `--mappings` to select an alternate external mapping catalog.
 
 The parent resource defaults to:
@@ -114,10 +134,11 @@ colorscheme islands-dark
 - JSON report for mapped and unmapped source keys
 - External mapping catalog, parent XML, and package data included in the wheel
 - In-editor `:ICls2Vim` command with no global shell-command installation
+- Optional `vim-cpp-modern` profile for finer C/C++ syntax groups
 
-The core scheme has no third-party plugin dependency. Optional
-`vim-cpp-modern`, IDE chrome and other plugin profiles are intentionally
-outside the first implementation.
+The core scheme has no third-party plugin dependency. The C/C++ enhancement
+profile is opt-in; IDE chrome and other plugin profiles remain outside the
+current scope.
 
 ## Tests
 

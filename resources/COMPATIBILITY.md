@@ -185,6 +185,28 @@ unless a syntax or UI plugin uses those groups:
 Language mappings must be isolated in profiles rather than mixed into the core
 theme.
 
+### `vim-cpp-modern` profile
+
+The opt-in `vim-cpp-modern` profile maps the plugin's additional C/C++
+syntax groups:
+
+| Plugin groups | Vim target |
+| --- | --- |
+| `cBuiltinType`, `cppBuiltinType` | `Statement` |
+| `cppSTLtype`, `cppSTLtypedef`, `cppSTLenum` | `Type`, `Typedef` |
+| `cppSTLbool` | `Boolean` |
+| `cppSTLconstant`, `cppSTLdefine` | `Constant`, `Define` |
+| `cppSTLnamespace` | `IclsNamespace` |
+| `cTypeName` | `Type` |
+| `cUserFunction`, `cUserFunctionPointer` | function groups |
+| `cStructMember`, `cMemberAccess` | field and operator groups |
+| `cppAttribute`, `cppAttributeBrackets` | annotation and delimiter groups |
+
+Vim's native `cType` and `cppType` cover several builtin and library types in
+one group. The profile remaps them to keyword color as a deliberate
+approximation while the syntax plugin supplies the finer STL and identifier
+groups.
+
 ## Approximate subset
 
 - Dotted and bold-dotted underline effects
@@ -235,6 +257,7 @@ The first converter should implement:
 6. Truecolor output plus deterministic 256-color fallback
 7. A JSON report containing mapped, approximated, plugin-dependent and
    unsupported keys
+8. An opt-in compatibility profile for `vim-cpp-modern`
 
 Frontend, Kotlin, Rust, IDE chrome and third-party plugin profiles should be
 added only after the core conversion is verified.
