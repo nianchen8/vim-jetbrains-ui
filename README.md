@@ -151,3 +151,13 @@ current scope.
 ```bash
 uv run python -m unittest discover -s tests -p 'test_*.py' -v
 ```
+
+For a non-interactive acceptance run against the current `~/.vimrc`:
+
+```bash
+./tools/accept_theme.py
+```
+
+The script checks startup theme loading, profiles, representative C/C++/Python/
+Markdown token styles, 256-color fallbacks and `:ICls2Vim` generation. Add
+`--verbose` to print every accepted token.
