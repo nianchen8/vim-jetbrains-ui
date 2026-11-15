@@ -90,6 +90,32 @@ class MappingCatalogTests(unittest.TestCase):
             gui_flags(icls2vim.TextStyle(effect_type=5)),
         )
 
+    def test_native_cpp_group_links(self) -> None:
+        expected = {
+            "cBadContinuation": "error",
+            "cComment": "comment",
+            "cConditional": "keyword",
+            "cError": "error",
+            "cFormat": "string_escape",
+            "cFunction": "function",
+            "cFunctionPointer": "function",
+            "cLabel": "label",
+            "cOperator": "operator",
+            "cRepeat": "keyword",
+            "cStandardAttribute": "keyword",
+            "cTodo": "todo",
+            "cppAttributeBracket": "delimiter",
+            "cppCast": "keyword",
+            "cppModule": "preprocessor",
+            "cppOperator": "operator",
+            "cppRawStringDelimiter": "delimiter",
+            "cppSpecialError": "invalid_escape",
+        }
+        catalog = load_mappings()
+        for group, role in expected.items():
+            with self.subTest(group=group):
+                self.assertEqual(role, catalog.group_links.get(group))
+
 
 class SchemeResolutionTests(unittest.TestCase):
     def test_resolves_three_layer_chain(self) -> None:
