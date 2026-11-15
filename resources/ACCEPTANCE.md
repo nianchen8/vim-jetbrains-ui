@@ -1,4 +1,4 @@
-# 0.2.0 acceptance record
+# 0.2.1 acceptance record
 
 ## Environment
 
@@ -50,6 +50,9 @@ The acceptance run did not require the global `icls2vim` executable.
 
 The semantic acceptance waits for Coc to initialize and reads the actual Vim
 text properties created by clangd and Pyright.
+
+Feature-switch acceptance verifies that disabling C++, Python or semantic
+integration removes its profile and runtime plugin/service from startup.
 
 ## Known boundary
 

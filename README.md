@@ -3,8 +3,8 @@
 Convert a JetBrains `.icls` editor color scheme and its parent schemes into a
 standalone Vim color scheme.
 
-Current release: `0.2.0`. See [`CHANGELOG.md`](CHANGELOG.md) and the
-[`0.2.0 acceptance record`](resources/ACCEPTANCE.md).
+Current release: `0.2.1`. See [`CHANGELOG.md`](CHANGELOG.md) and the
+[`0.2.1 acceptance record`](resources/ACCEPTANCE.md).
 
 The repository is also a Vim plugin, so conversion can run from inside Vim.
 The generated color scheme has no runtime dependency on Python or another Vim
@@ -37,21 +37,26 @@ src/icls2vim/data/mappings.json
 Install the repository with vim-plug:
 
 ```vim
+let g:icls2vim_enable_cpp_modern = 1
+let g:icls2vim_enable_python_enhanced = 1
+let g:icls2vim_enable_semantic_coc = 1
+
 call plug#begin()
 Plug 'nianchen8/vim-jetbrains-ui'
-Plug 'bfrg/vim-c-cpp-modern'
-Plug 'neoclide/coc.nvim', {'branch': 'release'}
-let g:coc_global_extensions = ['coc-clangd', 'coc-pyright']
+if g:icls2vim_enable_cpp_modern
+  Plug 'bfrg/vim-c-cpp-modern'
+endif
+if g:icls2vim_enable_semantic_coc
+  Plug 'neoclide/coc.nvim', {'branch': 'release'}
+  let g:coc_global_extensions = ['coc-clangd', 'coc-pyright']
+endif
 call plug#end()
 
-let g:cpp_builtin_types_as_statement = 1
-let g:cpp_member_highlight = 1
-let g:cpp_attributes_highlight = 1
-let g:icls2vim_profiles = [
-      \ 'vim-cpp-modern',
-      \ 'python-enhanced',
-      \ 'semantic-coc',
-      \ ]
+if g:icls2vim_enable_cpp_modern
+  let g:cpp_builtin_types_as_statement = 1
+  let g:cpp_member_highlight = 1
+  let g:cpp_attributes_highlight = 1
+endif
 ```
 
 Python 3 is required only when running `:ICls2Vim`; loading an already generated
@@ -63,6 +68,27 @@ external syntax plugin; the Python profile extends Vim's maintained native
 syntax through `after/syntax` and does not require an external plugin. The
 semantic profile uses coc.nvim with clangd and the Pyright bundled by
 `coc-pyright`.
+
+Each integration has one switch. Setting a switch to `0` prevents its plugin
+from entering `runtimepath`, removes its profile from `g:icls2vim_profiles`, and
+prevents its background runtime from starting. coc extensions are declared
+through `g:coc_global_extensions`, so the official extension manager installs
+and owns them.
+
+The plugin builds `g:icls2vim_profiles` from these switches during startup.
+Setting an explicit `g:icls2vim_profiles` list before `call plug#end()` remains
+available as an advanced override.
+
+The semantic switch requires Node.js LTS and `clangd`. Pyright is installed by
+`coc-pyright` itself and does not require a system package.
+
+The corresponding `~/.vim/coc-settings.json` is:
+
+```json
+{
+  "semanticTokens.enable": true
+}
+```
 
 ## In Vim
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1 - 2026-11-15
+
+### Added
+
+- Independent configuration switches for C++, Python and semantic integrations.
+- Automatic `g:icls2vim_profiles` construction from enabled feature switches.
+- Safe semantic disablement when Node.js or clangd is unavailable.
+- Explicit `g:icls2vim_profiles` override for advanced configurations.
+
+### Changed
+
+- Disabled integrations no longer enter Vim's runtime path or start background
+  services.
+
 ## 0.2.0 - 2026-11-15
 
 ### Added

@@ -863,6 +863,52 @@ class PythonEnhancedProfileTests(unittest.TestCase):
     "Vim and Python are required",
 )
 class VimCommandTests(unittest.TestCase):
+    def test_plugin_builds_profiles_from_feature_switches(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            result = root / "profiles.json"
+            script = root / "profiles.vim"
+            script.write_text(
+                "\n".join(
+                    [
+                        "set nocompatible",
+                        f"set runtimepath^={REPO_ROOT}",
+                        "let g:icls2vim_enable_cpp_modern = 1",
+                        "let g:icls2vim_enable_python_enhanced = 1",
+                        "let g:icls2vim_enable_semantic_coc = 1",
+                        "runtime plugin/icls2vim.vim",
+                        "call writefile([json_encode(g:icls2vim_profiles)], "
+                        + json.dumps(str(result))
+                        + ")",
+                        "qa!",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [
+                    str(shutil.which("vim")),
+                    "-Nu",
+                    "NONE",
+                    "-i",
+                    "NONE",
+                    "-n",
+                    "-X",
+                    "-es",
+                    "-S",
+                    str(script),
+                ],
+                check=True,
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertEqual(
+                ["vim-cpp-modern", "python-enhanced", "semantic-coc"],
+                json.loads(result.read_text(encoding="utf-8")),
+            )
+
     def capture_vim_error(self, script_lines: list[str]) -> str:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
