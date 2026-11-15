@@ -63,7 +63,7 @@ The resource path inside the JAR is `DefaultColorSchemesManager.xml`.
 
 - Path: `src/icls2vim/data/mappings.json`
 - Version: 1
-- SHA-256: `9bbde98687798413ee6f38395046b871742b965f6c9bab97668765fd1eb5245e`
+- SHA-256: `a1f337c2770def46d1a8362d3f8fab496788932ada09bebb37c3f224f289087d`
 
 This file contains the editable JetBrains-to-Vim role mapping and C/C++ group
 links. It is package data and is not generated during conversion.

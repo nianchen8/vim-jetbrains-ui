@@ -148,6 +148,34 @@ class MappingCatalogTests(unittest.TestCase):
             with self.subTest(group=group):
                 self.assertEqual(role, catalog.group_links.get(group))
 
+    def test_native_markdown_group_links(self) -> None:
+        expected = {
+            "markdownAutomaticLink": "markdown_auto_link",
+            "markdownBlockquote": "comment",
+            "markdownCodeDelimiter": "delimiter",
+            "markdownEscape": "string_escape",
+            "markdownError": "error",
+            "markdownHeadingDelimiter": "delimiter",
+            "markdownLinkText": "markdown_link",
+            "markdownListMarker": "keyword",
+            "markdownOrderedListMarker": "keyword",
+            "markdownRule": "comment",
+            "markdownUrl": "markdown_link",
+            "markdownUrlTitle": "string",
+        }
+        catalog = load_mappings()
+        self.assertEqual(
+            "MARKDOWN_LINK_TEXT",
+            catalog.roles["markdown_link"].keys[0],
+        )
+        self.assertEqual(
+            "MARKDOWN_AUTO_LINK",
+            catalog.roles["markdown_auto_link"].keys[0],
+        )
+        for group, role in expected.items():
+            with self.subTest(group=group):
+                self.assertEqual(role, catalog.group_links.get(group))
+
 
 class SchemeResolutionTests(unittest.TestCase):
     def test_resolves_three_layer_chain(self) -> None:

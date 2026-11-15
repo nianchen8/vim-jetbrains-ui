@@ -72,6 +72,8 @@ highlight DiffAdd guifg=NONE guibg=#294436 guisp=NONE gui=NONE ctermfg=NONE cter
 highlight DiffChange guifg=NONE guibg=#385570 guisp=NONE gui=NONE ctermfg=NONE ctermbg=240 cterm=NONE
 highlight DiffText guifg=NONE guibg=#45302b guisp=NONE gui=NONE ctermfg=NONE ctermbg=237 cterm=NONE
 highlight DiffDelete guifg=NONE guibg=#484a4a guisp=NONE gui=NONE ctermfg=NONE ctermbg=239 cterm=NONE
+highlight IclsMarkdownLink guifg=#56a8f5 guibg=NONE guisp=#56a8f5 gui=underline ctermfg=75 ctermbg=NONE cterm=underline ctermul=75
+highlight IclsMarkdownAutoLink guifg=#56a8f5 guibg=NONE guisp=#56a8f5 gui=underline ctermfg=75 ctermbg=NONE cterm=underline ctermul=75
 
 highlight Visual guifg=#ffffff guibg=#214283 guisp=NONE gui=NONE ctermfg=231 ctermbg=24 cterm=NONE
 highlight VisualNOS guifg=#ffffff guibg=#4c4f56 guisp=NONE gui=NONE ctermfg=231 ctermbg=239 cterm=NONE
@@ -187,3 +189,15 @@ highlight! link pythonTodo Todo
 highlight! link pythonTripleQuotes String
 highlight! link pythonType Type
 highlight! link pythonUnicodeEscape SpecialChar
+highlight! link markdownAutomaticLink IclsMarkdownAutoLink
+highlight! link markdownBlockquote Comment
+highlight! link markdownCodeDelimiter Delimiter
+highlight! link markdownEscape SpecialChar
+highlight! link markdownError Error
+highlight! link markdownHeadingDelimiter Delimiter
+highlight! link markdownLinkText IclsMarkdownLink
+highlight! link markdownListMarker Statement
+highlight! link markdownOrderedListMarker Statement
+highlight! link markdownRule Comment
+highlight! link markdownUrl IclsMarkdownLink
+highlight! link markdownUrlTitle String

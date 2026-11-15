@@ -467,6 +467,25 @@
       "groups": [
         "DiffDelete"
       ]
+    },
+    "markdown_link": {
+      "keys": [
+        "MARKDOWN_LINK_TEXT",
+        "HYPERLINK_ATTRIBUTES"
+      ],
+      "groups": [
+        "IclsMarkdownLink"
+      ]
+    },
+    "markdown_auto_link": {
+      "keys": [
+        "MARKDOWN_AUTO_LINK",
+        "MARKDOWN_LINK_TEXT",
+        "HYPERLINK_ATTRIBUTES"
+      ],
+      "groups": [
+        "IclsMarkdownAutoLink"
+      ]
     }
   },
   "group_links": {
@@ -563,6 +582,18 @@
     "pythonTodo": "todo",
     "pythonTripleQuotes": "string",
     "pythonType": "type",
-    "pythonUnicodeEscape": "string_escape"
+    "pythonUnicodeEscape": "string_escape",
+    "markdownAutomaticLink": "markdown_auto_link",
+    "markdownBlockquote": "comment",
+    "markdownCodeDelimiter": "delimiter",
+    "markdownEscape": "string_escape",
+    "markdownError": "error",
+    "markdownHeadingDelimiter": "delimiter",
+    "markdownLinkText": "markdown_link",
+    "markdownListMarker": "keyword",
+    "markdownOrderedListMarker": "keyword",
+    "markdownRule": "comment",
+    "markdownUrl": "markdown_link",
+    "markdownUrlTitle": "string"
   }
 }

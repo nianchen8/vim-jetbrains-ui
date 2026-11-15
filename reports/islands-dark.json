@@ -8,7 +8,7 @@
   "counts": {
     "attributes": 291,
     "colors": 130,
-    "mapped_attribute_keys": 40,
+    "mapped_attribute_keys": 42,
     "mapped_color_keys": 12
   },
   "mapped_attributes": {
@@ -128,6 +128,12 @@
     ],
     "HYPERLINK_ATTRIBUTES": [
       "Underlined"
+    ],
+    "MARKDOWN_AUTO_LINK": [
+      "IclsMarkdownAutoLink"
+    ],
+    "MARKDOWN_LINK_TEXT": [
+      "IclsMarkdownLink"
     ],
     "MATCHED_BRACE_ATTRIBUTES": [
       "MatchParen"
@@ -385,9 +391,7 @@
     "LOG_INFO_OUTPUT",
     "LOG_VERBOSE_OUTPUT",
     "LOG_WARNING_OUTPUT",
-    "MARKDOWN_AUTO_LINK",
     "MARKDOWN_IMAGE",
-    "MARKDOWN_LINK_TEXT",
     "MARKED_FOR_REMOVAL_ATTRIBUTES",
     "MATCHED_TAG_NAME",
     "NOT_TOP_FRAME_ATTRIBUTES",
