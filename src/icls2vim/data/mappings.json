@@ -486,6 +486,51 @@
       "groups": [
         "IclsMarkdownAutoLink"
       ]
+    },
+    "markdown_heading": {
+      "keys": [
+        "MARKDOWN_HEADER",
+        "MARKDOWN_HEADER_BOLD",
+        "DEFAULT_TAG",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsMarkdownHeading"
+      ]
+    },
+    "markdown_code": {
+      "keys": [
+        "MARKDOWN_CODE_SPAN",
+        "MARKDOWN_CODE_BLOCK",
+        "DEFAULT_STRING",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsMarkdownCode"
+      ]
+    },
+    "markdown_code_block": {
+      "keys": [
+        "MARKDOWN_CODE_BLOCK",
+        "MARKDOWN_CODE_FENCE",
+        "MARKDOWN_CODE_SPAN",
+        "DEFAULT_STRING",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsMarkdownCodeBlock"
+      ]
+    },
+    "markdown_blockquote": {
+      "keys": [
+        "MARKDOWN_BLOCK_QUOTE",
+        "MARKDOWN_BLOCK_QUOTE_MARKER",
+        "DEFAULT_LINE_COMMENT",
+        "TEXT"
+      ],
+      "groups": [
+        "IclsMarkdownBlockquote"
+      ]
     }
   },
   "group_links": {
@@ -584,11 +629,19 @@
     "pythonType": "type",
     "pythonUnicodeEscape": "string_escape",
     "markdownAutomaticLink": "markdown_auto_link",
-    "markdownBlockquote": "comment",
+    "markdownBlockquote": "markdown_blockquote",
+    "markdownCode": "markdown_code",
+    "markdownCodeBlock": "markdown_code_block",
     "markdownCodeDelimiter": "delimiter",
     "markdownEscape": "string_escape",
     "markdownError": "error",
     "markdownHeadingDelimiter": "delimiter",
+    "markdownH1": "markdown_heading",
+    "markdownH2": "markdown_heading",
+    "markdownH3": "markdown_heading",
+    "markdownH4": "markdown_heading",
+    "markdownH5": "markdown_heading",
+    "markdownH6": "markdown_heading",
     "markdownLinkText": "markdown_link",
     "markdownListMarker": "keyword",
     "markdownOrderedListMarker": "keyword",

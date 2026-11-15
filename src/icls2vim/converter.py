@@ -1,6 +1,12 @@
 """Backward-compatible public imports for icls2vim."""
 
-from .api import DEFAULT_PARENT_RESOURCE, convert_file, display_path
+from .api import (
+    DEFAULT_OVERLAYS,
+    DEFAULT_PARENT_RESOURCE,
+    apply_bundled_overlays,
+    convert_file,
+    display_path,
+)
 from .cli import main, parse_args
 from .colors import (
     XTERM_PALETTE,
@@ -30,6 +36,7 @@ from .schemes import (
     load_schemes,
     lookup_attribute,
     lookup_color,
+    parse_attribute_overlay,
     parse_int,
     parse_scheme_element,
     parse_scheme_file,
@@ -43,6 +50,7 @@ __all__ = [
     "ConversionError",
     "ConversionReport",
     "DEFAULT_MAPPING_RESOURCE",
+    "DEFAULT_OVERLAYS",
     "DEFAULT_PARENT_RESOURCE",
     "MappingCatalog",
     "Rgba",
@@ -51,6 +59,7 @@ __all__ = [
     "TextStyle",
     "XTERM_PALETTE",
     "color_luminance",
+    "apply_bundled_overlays",
     "convert_file",
     "display_path",
     "gui_flags",
@@ -64,6 +73,7 @@ __all__ = [
     "make_vim_name",
     "nearest_xterm",
     "parse_args",
+    "parse_attribute_overlay",
     "parse_color",
     "parse_int",
     "parse_scheme_element",

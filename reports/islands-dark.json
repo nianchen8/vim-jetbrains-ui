@@ -6,9 +6,9 @@
     "Islands Dark"
   ],
   "counts": {
-    "attributes": 291,
+    "attributes": 301,
     "colors": 130,
-    "mapped_attribute_keys": 42,
+    "mapped_attribute_keys": 46,
     "mapped_color_keys": 12
   },
   "mapped_attributes": {
@@ -131,6 +131,18 @@
     ],
     "MARKDOWN_AUTO_LINK": [
       "IclsMarkdownAutoLink"
+    ],
+    "MARKDOWN_BLOCK_QUOTE": [
+      "IclsMarkdownBlockquote"
+    ],
+    "MARKDOWN_CODE_BLOCK": [
+      "IclsMarkdownCodeBlock"
+    ],
+    "MARKDOWN_CODE_SPAN": [
+      "IclsMarkdownCode"
+    ],
+    "MARKDOWN_HEADER": [
+      "IclsMarkdownHeading"
     ],
     "MARKDOWN_LINK_TEXT": [
       "IclsMarkdownLink"
@@ -391,7 +403,13 @@
     "LOG_INFO_OUTPUT",
     "LOG_VERBOSE_OUTPUT",
     "LOG_WARNING_OUTPUT",
+    "MARKDOWN_BLOCK_QUOTE_MARKER",
+    "MARKDOWN_BOLD",
+    "MARKDOWN_CODE_FENCE",
+    "MARKDOWN_HEADER_BOLD",
+    "MARKDOWN_HIGHLIGHT",
     "MARKDOWN_IMAGE",
+    "MARKDOWN_ITALIC",
     "MARKED_FOR_REMOVAL_ATTRIBUTES",
     "MATCHED_TAG_NAME",
     "NOT_TOP_FRAME_ATTRIBUTES",

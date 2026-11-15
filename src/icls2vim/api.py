@@ -6,13 +6,24 @@ import json
 from pathlib import Path
 
 from .mapping import DEFAULT_MAPPING_RESOURCE, load_mappings
-from .model import ConversionReport
+from .model import ConversionReport, Scheme
 from .render import make_vim_name, render_theme
-from .schemes import load_schemes, resolve_chain
+from .schemes import load_schemes, parse_attribute_overlay, resolve_chain
 
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 DEFAULT_PARENT_RESOURCE = PACKAGE_ROOT / "data" / "DefaultColorSchemesManager.xml"
+DEFAULT_OVERLAYS = (
+    (PACKAGE_ROOT / "data" / "MarkdownDarcula.xml", "Darcula"),
+)
+
+
+def apply_bundled_overlays(index: dict[str, Scheme]) -> None:
+    for overlay_path, target_name in DEFAULT_OVERLAYS:
+        target = index.get(target_name)
+        if target is None:
+            continue
+        target.attributes.update(parse_attribute_overlay(overlay_path))
 
 
 def display_path(path: Path) -> str:
@@ -36,6 +47,7 @@ def convert_file(
     mapping_path: Path = DEFAULT_MAPPING_RESOURCE,
 ) -> ConversionReport:
     selected, index = load_schemes(source, parents, scheme_name)
+    apply_bundled_overlays(index)
     chain = resolve_chain(selected, index)
     catalog = load_mappings(mapping_path)
     vim_name = make_vim_name(output_name or selected.name)

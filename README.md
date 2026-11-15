@@ -87,6 +87,7 @@ colorscheme islands-dark
 - Bold, italic, underline, undercurl and strikeout effects
 - Core editor and syntax highlight groups
 - Native Vim C/C++ group links
+- Bundled official Markdown `additionalTextAttributes` overlay
 - Truecolor output and deterministic 256-color approximation
 - JSON report for mapped and unmapped source keys
 - External mapping catalog, parent XML, and package data included in the wheel

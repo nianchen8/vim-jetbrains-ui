@@ -40,6 +40,17 @@ def parse_text_style(value_node: ET.Element) -> TextStyle:
     )
 
 
+def parse_attribute_entry(option: ET.Element) -> tuple[str, AttributeEntry] | None:
+    name = option.get("name")
+    if not name:
+        return None
+    value_node = option.find("./value")
+    return name, AttributeEntry(
+        style=parse_text_style(value_node) if value_node is not None else None,
+        base=option.get("baseAttributes") or None,
+    )
+
+
 def parse_scheme_element(node: ET.Element, source: Path | None = None) -> Scheme:
     metadata: dict[str, str] = {}
     for prop in node.findall("./metaInfo/property"):
@@ -58,14 +69,9 @@ def parse_scheme_element(node: ET.Element, source: Path | None = None) -> Scheme
 
     attributes: dict[str, AttributeEntry] = {}
     for option in node.findall("./attributes/option"):
-        name = option.get("name")
-        if not name:
-            continue
-        value_node = option.find("./value")
-        attributes[name] = AttributeEntry(
-            style=parse_text_style(value_node) if value_node is not None else None,
-            base=option.get("baseAttributes") or None,
-        )
+        parsed = parse_attribute_entry(option)
+        if parsed is not None:
+            attributes[parsed[0]] = parsed[1]
 
     return Scheme(
         name=node.get("name") or (source.stem if source else "Imported Scheme"),
@@ -93,6 +99,23 @@ def parse_scheme_file(path: Path) -> list[Scheme]:
         if schemes:
             return schemes
     raise ConversionError(f"{path} does not contain a JetBrains color scheme")
+
+
+def parse_attribute_overlay(path: Path) -> dict[str, AttributeEntry]:
+    try:
+        root = ET.parse(path).getroot()
+    except (OSError, ET.ParseError) as error:
+        raise ConversionError(f"cannot parse attribute overlay {path}: {error}") from error
+
+    if root.tag != "list":
+        raise ConversionError(f"{path} is not an attribute overlay")
+
+    attributes: dict[str, AttributeEntry] = {}
+    for option in root.findall("./option"):
+        parsed = parse_attribute_entry(option)
+        if parsed is not None:
+            attributes[parsed[0]] = parsed[1]
+    return attributes
 
 
 def load_schemes(

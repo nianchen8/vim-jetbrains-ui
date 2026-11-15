@@ -63,10 +63,24 @@ The resource path inside the JAR is `DefaultColorSchemesManager.xml`.
 
 - Path: `src/icls2vim/data/mappings.json`
 - Version: 1
-- SHA-256: `a1f337c2770def46d1a8362d3f8fab496788932ada09bebb37c3f224f289087d`
+- SHA-256: `dd174b86b08bfd26ae0fb33c99b2bec71633cee65c49a1619ed02b044c6045cf`
 
 This file contains the editable JetBrains-to-Vim role mapping and C/C++ group
 links. It is package data and is not generated during conversion.
+
+## Official language overlays
+
+- Path: `src/icls2vim/data/MarkdownDarcula.xml`
+- Upstream path:
+  `plugins/markdown/core/resources/colorSchemes/MarkdownDarcula.xml`
+- Repository commit:
+  `5de83e69eddf0cd73c3661c67dce64939c695f18`
+- Applies to scheme: `Darcula`
+- SHA-256: `6c315e998baa86c78e47a1fa243672b5608fd1a08600d8a62e4c364531ad425d`
+
+This is an `additionalTextAttributes` overlay. It supplies Markdown heading,
+quote, fenced-code and inline-code styles that are not present in the base
+scheme manager resource.
 
 ## Official documentation
 

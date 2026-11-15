@@ -17,12 +17,78 @@ from icls2vim import converter as icls2vim  # noqa: E402
 from icls2vim.api import display_path  # noqa: E402
 from icls2vim.mapping import load_mappings  # noqa: E402
 from icls2vim.render import gui_flags  # noqa: E402
+from icls2vim.schemes import parse_attribute_overlay  # noqa: E402
 
 
 SOURCE = REPO_ROOT / "samples" / "Islands_Dark.icls"
 PARENTS = (
     REPO_ROOT / "src" / "icls2vim" / "data" / "DefaultColorSchemesManager.xml"
 )
+
+
+def render_tokens(
+    filetype: str,
+    lines: list[str],
+    positions: list[tuple[str, int, int]],
+) -> list[str]:
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        output = root / "colors" / "islands-dark.vim"
+        icls2vim.convert_file(
+            SOURCE,
+            PARENTS,
+            output,
+            output_name="islands-dark",
+        )
+        result = root / "tokens.txt"
+        script = root / "inspect-tokens.vim"
+        script.write_text(
+            "\n".join(
+                [
+                    f"set runtimepath^={root}",
+                    "set termguicolors",
+                    "filetype plugin indent on",
+                    "syntax on",
+                    "colorscheme islands-dark",
+                    "enew",
+                    "call setline(1, " + json.dumps(lines) + ")",
+                    f"setlocal filetype={filetype}",
+                    f"setlocal syntax={filetype}",
+                    "syntax sync fromstart",
+                    "let s:rows = []",
+                    "for s:item in " + json.dumps(positions),
+                    "  let s:id = synID(s:item[1], s:item[2], 1)",
+                    "  let s:trans = synIDtrans(s:id)",
+                    "  call add(s:rows, join([s:item[0],",
+                    "        \\ synIDattr(s:id, 'name'), synIDattr(s:trans, 'name'),",
+                    "        \\ synIDattr(s:trans, 'fg#', 'gui'),",
+                    "        \\ synIDattr(s:trans, 'bg#', 'gui')], '|'))",
+                    "endfor",
+                    "call writefile(s:rows, '" + str(result) + "')",
+                    "qa!",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        subprocess.run(
+            [
+                "vim",
+                "-Nu",
+                "NONE",
+                "-i",
+                "NONE",
+                "-n",
+                "-X",
+                "-es",
+                "-S",
+                str(script),
+            ],
+            check=True,
+            cwd=root,
+            capture_output=True,
+            text=True,
+        )
+        return result.read_text(encoding="utf-8").splitlines()
 
 
 class ColorParsingTests(unittest.TestCase):
@@ -79,6 +145,20 @@ class MappingCatalogTests(unittest.TestCase):
             "cppTemplateKeyword",
         }
         self.assertFalse(optional_groups & set(catalog.group_links))
+
+    def test_loads_official_markdown_overlay(self) -> None:
+        overlay = parse_attribute_overlay(
+            REPO_ROOT / "src" / "icls2vim" / "data" / "MarkdownDarcula.xml"
+        )
+        self.assertTrue(
+            {
+                "MARKDOWN_BLOCK_QUOTE",
+                "MARKDOWN_CODE_BLOCK",
+                "MARKDOWN_CODE_SPAN",
+                "MARKDOWN_HEADER",
+            }
+            <= set(overlay)
+        )
 
     def test_effect_type_flags(self) -> None:
         self.assertEqual(
@@ -151,7 +231,7 @@ class MappingCatalogTests(unittest.TestCase):
     def test_native_markdown_group_links(self) -> None:
         expected = {
             "markdownAutomaticLink": "markdown_auto_link",
-            "markdownBlockquote": "comment",
+            "markdownBlockquote": "markdown_blockquote",
             "markdownCodeDelimiter": "delimiter",
             "markdownEscape": "string_escape",
             "markdownError": "error",
@@ -301,7 +381,7 @@ class ConversionTests(unittest.TestCase):
                 ["Default", "Darcula", "Islands Dark"],
                 report.chain,
             )
-            self.assertEqual(291, report.counts["attributes"])
+            self.assertEqual(301, report.counts["attributes"])
             self.assertEqual(130, report.counts["colors"])
 
     @unittest.skipUnless(shutil.which("vim"), "Vim is required")
@@ -422,6 +502,92 @@ class ConversionTests(unittest.TestCase):
             [
                 "Normal|250|234",
                 "Statement|173|",
+            ],
+            rows,
+        )
+
+
+@unittest.skipUnless(shutil.which("vim"), "Vim is required")
+class NativeLanguageRenderingTests(unittest.TestCase):
+    def test_cpp_tokens_use_native_groups(self) -> None:
+        rows = render_tokens(
+            "cpp",
+            [
+                "#define LIMIT 10",
+                "#ifndef LIMIT",
+                "if (true) {",
+                "    return 0;",
+                "}",
+            ],
+            [
+                ("define", 1, 2),
+                ("ifndef", 2, 2),
+                ("if", 3, 1),
+                ("true", 3, 5),
+                ("return", 4, 5),
+            ],
+        )
+        self.assertEqual(
+            [
+                "define|cDefine|Define|#b3ae60|",
+                "ifndef|cPreCondit|PreProc|#cf8e6d|",
+                "if|cConditional|Statement|#cf8e6d|",
+                "true|cppBoolean|Statement|#cf8e6d|",
+                "return|cStatement|Statement|#cf8e6d|",
+            ],
+            rows,
+        )
+
+    def test_python_tokens_use_native_groups(self) -> None:
+        rows = render_tokens(
+            "python",
+            [
+                "@decorator",
+                "if value:",
+                '    return f"Hello"',
+            ],
+            [
+                ("decorator", 1, 1),
+                ("if", 2, 1),
+                ("return", 3, 5),
+                ("fstring", 3, 12),
+            ],
+        )
+        self.assertEqual(
+            [
+                "decorator|pythonDecorator|IclsAnnotation|#bbb529|",
+                "if|pythonConditional|Statement|#cf8e6d|",
+                "return|pythonStatement|Statement|#cf8e6d|",
+                "fstring|pythonQuotes|String|#6aab73|",
+            ],
+            rows,
+        )
+
+    def test_markdown_tokens_use_native_groups(self) -> None:
+        rows = render_tokens(
+            "markdown",
+            [
+                "# Heading",
+                "`code`",
+                "[link](https://example.com)",
+                "- item",
+                "> quote",
+            ],
+            [
+                ("heading", 1, 3),
+                ("code", 2, 2),
+                ("link", 3, 2),
+                ("list", 4, 1),
+                ("quote", 5, 1),
+            ],
+        )
+        self.assertEqual(
+            [
+                "heading|markdownH1|IclsMarkdownHeading|#bbbbbb|#3c3f41",
+                "code|markdownCode|IclsMarkdownCode|#a9b7c6|#3c3d3d",
+                "link|markdownLinkText|IclsMarkdownLink|#56a8f5|",
+                "list|markdownListMarker|Statement|#cf8e6d|",
+                "quote|markdownBlockquote|IclsMarkdownBlockquote||#3c3d3d",
             ],
             rows,
         )
