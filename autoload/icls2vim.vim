@@ -12,8 +12,13 @@ function! icls2vim#convert(source) abort
     let l:source = fnamemodify(expand(l:source), ':p')
   endif
 
-  if empty(l:source) || !filereadable(l:source)
-    echoerr 'icls2vim: source file is missing or unreadable'
+  if empty(l:source)
+    echoerr 'icls2vim: no source file; pass an .icls path or open a saved file'
+    return
+  endif
+
+  if !filereadable(l:source)
+    echoerr 'icls2vim: source file is missing or unreadable: ' . l:source
     return
   endif
 

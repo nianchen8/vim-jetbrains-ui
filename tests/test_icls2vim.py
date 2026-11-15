@@ -614,6 +614,62 @@ class NativeLanguageRenderingTests(unittest.TestCase):
     "Vim and Python are required",
 )
 class VimCommandTests(unittest.TestCase):
+    def capture_vim_error(self, script_lines: list[str]) -> str:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            script = root / "run-command.vim"
+            vim_error = root / "vim-error.txt"
+            script.write_text(
+                "\n".join(
+                    [
+                        f"set runtimepath^={REPO_ROOT}",
+                        "runtime plugin/icls2vim.vim",
+                        "try",
+                        *script_lines,
+                        "catch",
+                        "  call writefile([v:exception], '" + str(vim_error) + "')",
+                        "endtry",
+                        "qa!",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [
+                    str(shutil.which("vim")),
+                    "-Nu",
+                    "NONE",
+                    "-i",
+                    "NONE",
+                    "-n",
+                    "-X",
+                    "-es",
+                    "-S",
+                    str(script),
+                ],
+                check=True,
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+            return vim_error.read_text(encoding="utf-8").strip()
+
+    def test_vim_command_reports_missing_source_path(self) -> None:
+        error = self.capture_vim_error(["ICls2Vim /path/to/Theme.icls"])
+
+        self.assertIn(
+            "source file is missing or unreadable: /path/to/Theme.icls",
+            error,
+        )
+
+    def test_vim_command_reports_missing_current_buffer(self) -> None:
+        error = self.capture_vim_error(["enew", "ICls2Vim"])
+
+        self.assertIn(
+            "no source file; pass an .icls path or open a saved file",
+            error,
+        )
+
     def test_vim_command_converts_local_icls(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

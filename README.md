@@ -43,11 +43,13 @@ color scheme does not require Python.
 ## In Vim
 
 ```vim
-:ICls2Vim path/to/Theme.icls
+:ICls2Vim samples/Islands_Dark.icls
 ```
 
 With no argument, `:ICls2Vim` converts the current `.icls` buffer after it has
-been saved. Generated themes go to `~/.vim/colors` by default.
+been saved. The path must refer to a real file; run the example from the
+repository root or use an absolute path. Generated themes go to
+`~/.vim/colors` by default.
 
 Relevant optional configuration:
 
