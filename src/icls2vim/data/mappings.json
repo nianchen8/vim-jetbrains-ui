@@ -737,7 +737,7 @@
         "CocSemTypeString": "string",
         "CocSemTypeStruct": "type",
         "CocSemTypeType": "type",
-        "CocSemTypeTypeParameter": "type_parameter",
+        "CocSemTypeTypeParameter": "type",
         "CocSemTypeVariable": "local_variable"
       }
     }

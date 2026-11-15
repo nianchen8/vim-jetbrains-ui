@@ -3,8 +3,8 @@
 Convert a JetBrains `.icls` editor color scheme and its parent schemes into a
 standalone Vim color scheme.
 
-Current release: `0.2.2`. See [`CHANGELOG.md`](CHANGELOG.md) and the
-[`0.2.2 acceptance record`](resources/ACCEPTANCE.md).
+Current release: `0.2.3`. See [`CHANGELOG.md`](CHANGELOG.md) and the
+[`0.2.3 acceptance record`](resources/ACCEPTANCE.md).
 
 The repository is also a Vim plugin, so conversion can run from inside Vim.
 The generated color scheme has no runtime dependency on Python or another Vim

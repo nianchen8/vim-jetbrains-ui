@@ -280,6 +280,14 @@ SEMANTIC_CASES = (
         "CocSemTypeModFunctionDefinition",
     ),
     SemanticCase(
+        "coc.python.type_annotation",
+        "semantic.py",
+        PYTHON_SEMANTIC_LINES,
+        2,
+        30,
+        "CocSemTypeTypeParameter",
+    ),
+    SemanticCase(
         "coc.python.call",
         "semantic.py",
         PYTHON_SEMANTIC_LINES,

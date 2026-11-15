@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.3 - 2026-11-15
+
+### Fixed
+
+- Python type annotations no longer inherit the cyan type-parameter color from
+  `coc-pyright`'s broad `typeParameter` classification.
+- C++ modifier-specific type-parameter groups retain the cyan JetBrains color.
+
+### Verified
+
+- Python semantic acceptance covers annotated built-in types.
+- C++ semantic audit still maps all observed type-parameter groups.
+
 ## 0.2.2 - 2026-11-15
 
 ### Added

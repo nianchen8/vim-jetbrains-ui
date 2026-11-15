@@ -211,6 +211,7 @@ class MappingCatalogTests(unittest.TestCase):
             "CocSemTypeModTypeDeduced": "type",
             "CocSemTypeModTypeParameterClassScope": "type_parameter",
             "CocSemTypeModTypeParameterDeclaration": "type_parameter",
+            "CocSemTypeTypeParameter": "type",
             "CocSemTypeVariable": "local_variable",
             "CocSemTypeModVariableReadonly": "local_variable",
         }
@@ -504,6 +505,12 @@ class ConversionTests(unittest.TestCase):
             self.assertIn("highlight! link CocSemTypeClass Type", theme)
             self.assertIn(
                 "highlight! link CocSemTypeModFunctionDeclaration Function",
+                theme,
+            )
+            self.assertIn("highlight! link CocSemTypeTypeParameter Type", theme)
+            self.assertIn(
+                "highlight! link CocSemTypeModTypeParameterClassScope "
+                "IclsTypeParameter",
                 theme,
             )
 

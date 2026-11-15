@@ -1,4 +1,4 @@
-# 0.2.2 acceptance record
+# 0.2.3 acceptance record
 
 ## Environment
 
@@ -35,7 +35,8 @@
 | Python | constants and exceptions | `pythonBoolean`, `pythonNone`, `pythonExceptions` | pass |
 | Markdown | heading, code, quote, link | official overlay groups | pass |
 | C++ semantics | class, function, property, call | Coc semantic tokens | pass |
-| Python semantics | class, method, function, call | Coc semantic tokens | pass |
+| Python semantics | class, method, function, call, annotation | Coc semantic tokens | pass |
+| C++ semantics | type parameters retain modifier color | Coc type-parameter groups | pass |
 | C++ semantic audit | 34 observed `CocSem*` groups | zero unmapped | pass |
 | Python semantic audit | 13 observed `CocSem*` groups | zero unmapped | pass |
 

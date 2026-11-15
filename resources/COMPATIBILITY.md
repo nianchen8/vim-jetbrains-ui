@@ -235,7 +235,8 @@ roles:
 | --- | --- |
 | `CocSemTypeClass`, `CocSemTypeStruct`, `CocSemTypeType` | type |
 | `CocSemTypeModTypeDeduced` | type |
-| `CocSemTypeParameter`, `CocSemTypeTypeParameter` | parameter and type parameter |
+| `CocSemTypeParameter` | parameter |
+| `CocSemTypeTypeParameter` | type |
 | `CocSemTypeModTypeParameterDeclaration`, `CocSemTypeModTypeParameterClassScope` | type parameter |
 | `CocSemTypeVariable` | local variable |
 | `CocSemTypeModVariableDeclaration`, `CocSemTypeModVariableFunctionScope`, `CocSemTypeModVariableReadonly` | local variable |
@@ -255,6 +256,11 @@ coc applies changed semantic tokens as Vim text properties. The profile also
 maps declaration, definition, class-scope and function-scope modifier groups so
 specific combos take precedence over their base token types. The representative
 clangd and Pyright audit fixtures are kept under `tests/fixtures/`.
+
+`coc-pyright` 1.1.414 classifies every Python annotation as `typeParameter`.
+The base group therefore maps to the normal type color, preventing `str`, `int`
+and `Final` from becoming cyan. clangd supplies modifier-specific type-parameter
+groups for C++, which retain the JetBrains type-parameter color.
 
 ## Approximate subset
 
