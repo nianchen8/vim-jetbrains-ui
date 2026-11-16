@@ -1,4 +1,4 @@
-# 0.4.0 acceptance record
+# 0.4.1 acceptance record
 
 ## Environment
 
@@ -13,6 +13,7 @@
 - coc extensions: `coc-clangd` 0.33.0
 - Python language server: system Basedpyright 1.40.2
 - Active profiles: `vim-cpp-modern`, `python-enhanced`, `semantic-coc`
+- Italic styles: disabled with `g:icls2vim_disable_italics = 1`
 - Global `icls2vim` command: not installed
 
 ## Automatic startup

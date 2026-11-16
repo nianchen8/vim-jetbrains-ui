@@ -37,6 +37,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="enable an optional mapping profile (repeatable)",
     )
     parser.add_argument(
+        "--no-italics",
+        action="store_true",
+        dest="disable_italics",
+        help="disable italic font styles for terminals with clipping glyphs",
+    )
+    parser.add_argument(
         "-V",
         "--version",
         action="version",
@@ -84,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
             write_default_report=not args.no_report,
             mapping_path=args.mappings,
             profiles=tuple(args.profiles),
+            disable_italics=args.disable_italics,
         )
     except ConversionError as error:
         print(f"icls2vim: {error}", file=sys.stderr)

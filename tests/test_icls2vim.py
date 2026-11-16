@@ -261,6 +261,15 @@ class MappingCatalogTests(unittest.TestCase):
             gui_flags(icls2vim.TextStyle(effect_type=5)),
         )
 
+    def test_can_disable_italic_font_style(self) -> None:
+        style = icls2vim.TextStyle(font_type=2, effect_type=1)
+
+        self.assertEqual(["italic", "underline"], gui_flags(style))
+        self.assertEqual(
+            ["underline"],
+            gui_flags(style, disable_italics=True),
+        )
+
     def test_native_cpp_group_links(self) -> None:
         expected = {
             "cBadContinuation": "error",
@@ -489,6 +498,27 @@ class ConversionTests(unittest.TestCase):
 
             self.assertEqual(0, exit_code)
             self.assertTrue((output_dir / "islands-dark.vim").is_file())
+
+    def test_generated_theme_can_disable_italics(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "colors" / "islands-dark.vim"
+            icls2vim.convert_file(
+                SOURCE,
+                PARENTS,
+                output,
+                output_name="islands-dark",
+                disable_italics=True,
+            )
+            theme = output.read_text(encoding="utf-8")
+
+            self.assertNotIn("gui=italic", theme)
+            self.assertNotIn("cterm=italic", theme)
+            self.assertIn("gui=underline", theme)
+
+    def test_cli_parses_no_italics(self) -> None:
+        args = icls2vim.parse_args(["--no-italics", str(SOURCE)])
+
+        self.assertTrue(args.disable_italics)
 
     def test_generates_optional_cpp_modern_group_links(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -1049,6 +1079,7 @@ class VimCommandTests(unittest.TestCase):
                         f"let g:icls2vim_colors_dir = '{colors_dir}'",
                         "let g:icls2vim_profiles = "
                         "['vim-cpp-modern', 'python-enhanced', 'semantic-coc']",
+                        "let g:icls2vim_disable_italics = 1",
                         f"ICls2Vim {SOURCE}",
                         "call writefile([v:errmsg], '" + str(vim_error) + "')",
                         "qa!",
@@ -1094,6 +1125,10 @@ class VimCommandTests(unittest.TestCase):
             )
             self.assertIn(
                 "highlight! link CocSemTypeClass Type",
+                output.read_text(encoding="utf-8"),
+            )
+            self.assertNotIn(
+                "gui=italic",
                 output.read_text(encoding="utf-8"),
             )
             self.assertEqual(

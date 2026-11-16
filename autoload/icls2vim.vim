@@ -46,6 +46,9 @@ function! icls2vim#convert(source) abort
   for l:profile in l:profiles
     call extend(l:command, ['--profile', l:profile])
   endfor
+  if get(g:, 'icls2vim_disable_italics', 0)
+    call add(l:command, '--no-italics')
+  endif
   call extend(l:command, [
         \ '--output-dir',
         \ l:colors_dir,

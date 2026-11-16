@@ -47,13 +47,20 @@ def convert_file(
     write_default_report: bool = False,
     mapping_path: Path = DEFAULT_MAPPING_RESOURCE,
     profiles: tuple[str, ...] = (),
+    disable_italics: bool = False,
 ) -> ConversionReport:
     selected, index = load_schemes(source, parents, scheme_name)
     apply_bundled_overlays(index)
     chain = resolve_chain(selected, index)
     catalog = load_mappings(mapping_path, profiles)
     vim_name = make_vim_name(output_name or selected.name)
-    theme, report = render_theme(selected, chain, catalog, vim_name)
+    theme, report = render_theme(
+        selected,
+        chain,
+        catalog,
+        vim_name,
+        disable_italics=disable_italics,
+    )
 
     output_path = output or (
         (output_dir or Path.cwd() / "colors") / f"{vim_name}.vim"

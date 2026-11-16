@@ -10,11 +10,15 @@ from .model import ConversionError, ConversionReport, Rgba, Scheme, TextStyle
 from .schemes import lookup_attribute, lookup_color
 
 
-def gui_flags(style: TextStyle) -> list[str]:
+def gui_flags(
+    style: TextStyle,
+    *,
+    disable_italics: bool = False,
+) -> list[str]:
     flags: list[str] = []
     if style.font_type & 1:
         flags.append("bold")
-    if style.font_type & 2:
+    if style.font_type & 2 and not disable_italics:
         flags.append("italic")
 
     effect_flags = {
@@ -37,11 +41,15 @@ def highlight_line(
     effect_color: Rgba | None = None,
     font_type: int = 0,
     effect_type: int = 0,
+    disable_italics: bool = False,
 ) -> str:
     fg = solid(foreground, background or normal_background)
     bg = solid(background, normal_background)
     sp = solid(effect_color, bg or normal_background)
-    style = gui_flags(TextStyle(font_type=font_type, effect_type=effect_type))
+    style = gui_flags(
+        TextStyle(font_type=font_type, effect_type=effect_type),
+        disable_italics=disable_italics,
+    )
     cterm_style = ",".join(style) if style else "NONE"
     parts = [f"highlight {group}", f"guifg={fg.hex if fg else 'NONE'}"]
     parts.append(f"guibg={bg.hex if bg else 'NONE'}")
@@ -59,6 +67,8 @@ def highlight_from_style(
     group: str,
     style: TextStyle,
     normal_background: Rgba,
+    *,
+    disable_italics: bool = False,
 ) -> str:
     return highlight_line(
         group,
@@ -68,6 +78,7 @@ def highlight_from_style(
         effect_color=style.effect_color,
         font_type=style.font_type,
         effect_type=style.effect_type,
+        disable_italics=disable_italics,
     )
 
 
@@ -97,6 +108,8 @@ def render_theme(
     chain: list[Scheme],
     catalog: MappingCatalog,
     name: str,
+    *,
+    disable_italics: bool = False,
 ) -> tuple[str, ConversionReport]:
     text = lookup_attribute(chain, "TEXT")
     if text is None:
@@ -131,7 +144,14 @@ def render_theme(
             continue
         source_key = role_sources[role_name]
         for group in role.groups:
-            lines.append(highlight_from_style(group, style, normal_background))
+            lines.append(
+                highlight_from_style(
+                    group,
+                    style,
+                    normal_background,
+                    disable_italics=disable_italics,
+                )
+            )
             mapped_attributes.setdefault(source_key, []).append(group)
     lines.append("")
 

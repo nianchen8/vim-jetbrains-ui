@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.1 - 2026-11-16
+
+### Added
+
+- `--no-italics` CLI option and `g:icls2vim_disable_italics` Vim switch for
+  terminals whose italic glyphs overflow or clip.
+
+### Fixed
+
+- Italic font styles can be disabled without changing colors, bold,
+  underline, undercurl or strikeout.
+
 ## 0.4.0 - 2026-11-16
 
 ### Changed

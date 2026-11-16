@@ -116,6 +116,10 @@ JetBrains `FONT_TYPE` is a bit mask:
 
 These map directly to Vim `bold` and `italic`.
 
+Some terminal fonts calculate italic overhang incorrectly and clip word edges.
+The `--no-italics` CLI option or `g:icls2vim_disable_italics = 1` removes only
+the italic flag while preserving every other color and text effect.
+
 ## Portable subset
 
 The following groups have a direct or near-direct Vim representation.

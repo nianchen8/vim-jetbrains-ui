@@ -3,8 +3,8 @@
 Convert a JetBrains `.icls` editor color scheme and its parent schemes into a
 standalone Vim color scheme.
 
-Current release: `0.4.0`. See [`CHANGELOG.md`](CHANGELOG.md) and the
-[`0.4.0 acceptance record`](resources/ACCEPTANCE.md).
+Current release: `0.4.1`. See [`CHANGELOG.md`](CHANGELOG.md) and the
+[`0.4.1 acceptance record`](resources/ACCEPTANCE.md).
 
 The repository is also a Vim plugin, so conversion can run from inside Vim.
 The generated color scheme has no runtime dependency on Python or another Vim
@@ -40,6 +40,7 @@ Install the repository with vim-plug:
 let g:icls2vim_enable_cpp_modern = 1
 let g:icls2vim_enable_python_enhanced = 1
 let g:icls2vim_enable_semantic_coc = 1
+let g:icls2vim_disable_italics = 0
 
 call plug#begin()
 Plug 'nianchen8/vim-jetbrains-ui'
@@ -77,6 +78,13 @@ and owns them.
 The plugin builds `g:icls2vim_profiles` from these switches during startup.
 Setting an explicit `g:icls2vim_profiles` list before `call plug#end()` remains
 available as an advanced override.
+
+Set `g:icls2vim_disable_italics = 1` before running `:ICls2Vim` when the
+terminal clips italic glyphs. Only the italic component is removed:
+
+```vim
+let g:icls2vim_disable_italics = 1
+```
 
 The semantic switch requires Node.js LTS, `clangd`, and a
 `basedpyright-langserver` executable on `PATH`. On Arch Linux, the current
@@ -140,6 +148,12 @@ uv run icls2vim samples/Islands_Dark.icls
 icls2vim samples/Islands_Dark.icls
 ```
 
+For terminals with italic clipping, generate an upright variant:
+
+```bash
+icls2vim samples/Islands_Dark.icls --no-italics
+```
+
 By default this writes:
 
 ```text
@@ -186,6 +200,7 @@ colorscheme islands-dark
 - Text-attribute and color-key fallback
 - JetBrains integer and eight-digit color formats
 - Bold, italic, underline, undercurl and strikeout effects
+- Optional upright variant for terminals that clip italic glyphs
 - Core editor and syntax highlight groups
 - Native Vim C/C++ group links
 - Bundled official Markdown `additionalTextAttributes` overlay

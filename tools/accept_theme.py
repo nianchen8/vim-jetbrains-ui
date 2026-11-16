@@ -121,7 +121,6 @@ TOKENS = (
         "cConstant",
         "#c77dbb",
         cterm_foreground="175",
-        style=("italic",),
     ),
     TokenExpectation(
         "python.decorator",
