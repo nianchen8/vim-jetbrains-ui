@@ -237,18 +237,22 @@ roles:
 | `CocSemTypeModTypeDeduced` | type |
 | `CocSemTypeParameter` | parameter |
 | `CocSemTypeTypeParameter` | type parameter |
-| `CocSemTypeModTypeParameterDeclaration`, `CocSemTypeModTypeParameterClassScope` | type parameter |
+| `CocSemTypeModTypeParameterDeclaration`, `CocSemTypeModTypeParameterClassScope`, `CocSemTypeModTypeParameterReadonly` | type parameter |
 | `CocSemTypeModClassDefaultLibrary` | type |
+| `CocSemTypeSelfParameter` | parameter |
+| `CocSemTypeModSelfParameterDeclaration`, `CocSemTypeModSelfParameterParameter` | parameter |
+| `CocSemTypeModParameterParameter` | parameter |
 | `CocSemTypeModParameterSelfParameter` | parameter |
 | `CocSemTypeVariable` | local variable |
 | `CocSemTypeModVariableDeclaration`, `CocSemTypeModVariableFunctionScope`, `CocSemTypeModVariableReadonly` | local variable |
 | `CocSemTypeProperty`, `CocSemTypeEnumMember` | field and enum |
 | `CocSemTypeModPropertyDeclaration`, `CocSemTypeModPropertyClassScope` | field |
+| `CocSemTypeModPropertyStatic` | static field |
 | `CocSemTypeModEnumDeclaration`, `CocSemTypeModEnumMemberDeclaration` | enum |
-| `CocSemTypeFunction`, `CocSemTypeMethod` | native syntax fallback |
+| `CocSemTypeFunction`, `CocSemTypeMethod` | function call |
 | `CocSemTypeModFunctionDefaultLibrary` | function call |
 | `CocSemTypeModFunctionDeclaration`, `CocSemTypeModFunctionDefinition` | function declaration |
-| `CocSemTypeModMethodDeclaration`, `CocSemTypeModMethodDefinition`, `CocSemTypeModMethodClassScope`, `CocSemTypeModMethodReadonly` | method |
+| `CocSemTypeModMethodDeclaration`, `CocSemTypeModMethodDefinition`, `CocSemTypeModMethodClassMember`, `CocSemTypeModMethodClassScope`, `CocSemTypeModMethodReadonly` | method |
 | `CocSemTypeNamespace`, `CocSemTypeModNamespaceDeclaration`, `CocSemTypeModNamespaceGlobalScope` | namespace |
 | `CocSemTypeBracket` | delimiter |
 | `CocSemTypeKeyword`, `CocSemTypeModifier` | keyword |
@@ -258,18 +262,14 @@ roles:
 coc applies changed semantic tokens as Vim text properties. The profile also
 maps declaration, definition, class-scope and function-scope modifier groups so
 specific combos take precedence over their base token types. The representative
-clangd and Pyrefly audit fixtures are kept under `tests/fixtures/`.
+clangd and Basedpyright audit fixtures are kept under `tests/fixtures/`.
 
-Pyrefly exposes a type-aware semantic stream through the standard Coc
-`languageserver` interface. Ordinary annotations use class/default-library
-tokens, while real generic parameters use `typeParameter`, so no
-`coc-pyright` compatibility workaround is needed.
-
-Pyrefly's base `Function` and `Method` groups cover both declarations and calls
-without declaration modifiers. Forcing either group to a single color would
-override Vim's accurate native function-declaration highlighting. They are
-therefore listed in `ignored_groups` and intentionally fall back to native Vim
-syntax; semantic audit treats this as coverage rather than a missing mapping.
+Basedpyright exposes type-aware semantic groups through Coc's generic
+`languageserver` interface. Declarations, definitions, class members,
+self-parameters, static properties and readonly type parameters retain distinct
+modifier groups. `@` and simple decorator names use `Decorator`; complex
+decorator calls leave their individual callable symbols to normal function
+classification.
 
 ## Approximate subset
 
@@ -323,7 +323,7 @@ The first converter should implement:
    unsupported keys
 8. An opt-in compatibility profile for `vim-cpp-modern`
 9. An opt-in compatibility profile for native Python syntax
-10. An opt-in semantic profile for coc.nvim with clangd and Pyrefly
+10. An opt-in semantic profile for coc.nvim with clangd and Basedpyright
 
 Frontend, Kotlin, Rust, IDE chrome and third-party plugin profiles should be
 added only after the core conversion is verified.

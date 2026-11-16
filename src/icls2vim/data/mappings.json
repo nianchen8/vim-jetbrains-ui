@@ -698,9 +698,11 @@
         "CocSemTypeEnum": "enum",
         "CocSemTypeEnumMember": "enum",
         "CocSemTypeEvent": "identifier",
+        "CocSemTypeFunction": "function_call",
         "CocSemTypeInterface": "type",
         "CocSemTypeKeyword": "keyword",
         "CocSemTypeMacro": "macro",
+        "CocSemTypeMethod": "function_call",
         "CocSemTypeModClassDeclaration": "type",
         "CocSemTypeModClassDefinition": "type",
         "CocSemTypeModClassDefaultLibrary": "type",
@@ -711,6 +713,7 @@
         "CocSemTypeModFunctionDefinition": "function",
         "CocSemTypeModFunctionDefaultLibrary": "function_call",
         "CocSemTypeModFunctionGlobalScope": "function_call",
+        "CocSemTypeModMethodClassMember": "method",
         "CocSemTypeModMethodClassScope": "method",
         "CocSemTypeModMethodDeclaration": "method",
         "CocSemTypeModMethodDefinition": "method",
@@ -719,12 +722,17 @@
         "CocSemTypeModNamespaceGlobalScope": "namespace",
         "CocSemTypeModParameterDeclaration": "parameter",
         "CocSemTypeModParameterFunctionScope": "parameter",
+        "CocSemTypeModParameterParameter": "parameter",
         "CocSemTypeModParameterSelfParameter": "parameter",
         "CocSemTypeModPropertyClassScope": "field",
         "CocSemTypeModPropertyDeclaration": "field",
+        "CocSemTypeModPropertyStatic": "static_field",
+        "CocSemTypeModSelfParameterDeclaration": "parameter",
+        "CocSemTypeModSelfParameterParameter": "parameter",
         "CocSemTypeModTypeDeduced": "type",
         "CocSemTypeModTypeParameterClassScope": "type_parameter",
         "CocSemTypeModTypeParameterDeclaration": "type_parameter",
+        "CocSemTypeModTypeParameterReadonly": "type_parameter",
         "CocSemTypeModVariableDeclaration": "local_variable",
         "CocSemTypeModVariableFunctionScope": "local_variable",
         "CocSemTypeModVariableReadonly": "local_variable",
@@ -737,14 +745,11 @@
         "CocSemTypeRegexp": "string",
         "CocSemTypeString": "string",
         "CocSemTypeStruct": "type",
+        "CocSemTypeSelfParameter": "parameter",
         "CocSemTypeType": "type",
         "CocSemTypeTypeParameter": "type_parameter",
         "CocSemTypeVariable": "local_variable"
-      },
-      "ignored_groups": [
-        "CocSemTypeFunction",
-        "CocSemTypeMethod"
-      ]
+      }
     }
   }
 }

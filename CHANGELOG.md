@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.0 - 2026-11-16
+
+### Changed
+
+- Replaced the Python semantic backend with Basedpyright through coc.nvim's
+  generic `languageserver` interface.
+- Restored distinct function, method, decorator, self-parameter, class-member
+  and readonly semantic groups.
+
+### Added
+
+- Basedpyright `SelfParameter`, `ClassMember`, `Static` and `Parameter`
+  modifier mappings.
+- Provider capability acceptance for the supported Basedpyright LSP surface.
+
+### Verified
+
+- Python semantic audit covers 23 observed `CocSem*` groups.
+- Imported functions, decorated callables and declaration modifiers now use
+  separate semantic groups.
+
 ## 0.3.0 - 2026-11-16
 
 ### Changed

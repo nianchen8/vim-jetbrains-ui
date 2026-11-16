@@ -269,7 +269,7 @@ SEMANTIC_CASES = (
         PYTHON_SEMANTIC_LINES,
         2,
         9,
-        "CocSemTypeMethod",
+        "CocSemTypeModMethodDeclaration",
     ),
     SemanticCase(
         "coc.python.function",
@@ -277,7 +277,7 @@ SEMANTIC_CASES = (
         PYTHON_SEMANTIC_LINES,
         5,
         5,
-        "CocSemTypeFunction",
+        "CocSemTypeModFunctionDeclaration",
     ),
     SemanticCase(
         "coc.python.type_annotation",
@@ -297,25 +297,21 @@ SEMANTIC_CASES = (
     ),
 )
 
-PYREFLY_PROVIDERS = (
+BASEDPYRIGHT_PROVIDERS = (
     "callHierarchy",
     "codeAction",
-    "codeLens",
     "declaration",
     "definition",
     "documentHighlight",
     "documentSymbol",
-    "foldingRange",
     "hover",
     "implementation",
     "inlayHint",
     "reference",
     "rename",
-    "selectionRange",
     "semanticTokens",
     "signature",
     "typeDefinition",
-    "typeHierarchy",
     "workspaceSymbols",
 )
 
@@ -349,7 +345,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--semantic",
         action="store_true",
-        help="also wait for Coc and verify clangd/Pyrefly semantic tokens",
+        help="also wait for Coc and verify clangd/Basedpyright semantic tokens",
     )
     return parser.parse_args(argv)
 
@@ -489,7 +485,7 @@ def semantic_failures(
                     "  endtry",
                     *(
                         [
-                            "  for name in " + json.dumps(PYREFLY_PROVIDERS),
+                            "  for name in " + json.dumps(BASEDPYRIGHT_PROVIDERS),
                             "    try",
                             "      call add(rows, 'provider.' . name . '|' . "
                             "CocHasProvider(name))",
@@ -570,7 +566,7 @@ def semantic_failures(
             failures.append(f"{filename}|semantic error|{rows['error']}")
             continue
         if filename == "semantic.py":
-            for provider in PYREFLY_PROVIDERS:
+            for provider in BASEDPYRIGHT_PROVIDERS:
                 if rows.get(f"provider.{provider}") != "v:true":
                     failures.append(f"{filename}|provider missing|{provider}")
         for case in cases:

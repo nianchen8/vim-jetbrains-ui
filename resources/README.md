@@ -109,16 +109,14 @@ No third-party Python syntax plugin is required.
 - Client release commit:
   `c275ff5b4b6a646a1109dfd19b80f3884d488999`
 - Extensions: `coc-clangd` 0.33.0
-- Language servers: system `clangd` 23.1.5, system Pyrefly 1.4.1
+- Language servers: system `clangd` 23.1.5, system Basedpyright 1.40.2
 - Runtime: Node.js 24 LTS
-- Pyrefly Coc configuration:
-  <https://pyrefly.org/en/docs/IDE/#vimneovim--cocnvim>
+- Basedpyright repository: <https://github.com/DetachHead/basedpyright>
 
-The C++ extension is managed by coc through `g:coc_global_extensions`. Pyrefly
-is registered through coc.nvim's official generic `languageserver` interface,
-as documented by Pyrefly. The semantic profile maps coc's `CocSemType*`
-text-property highlight groups to the same JetBrains roles used by the lexical
-profiles.
+The C++ extension is managed by coc through `g:coc_global_extensions`.
+Basedpyright is registered through coc.nvim's generic `languageserver`
+interface. The semantic profile maps coc's `CocSemType*` text-property highlight
+groups to the same JetBrains roles used by the lexical profiles.
 
 ## Official language overlays
 
