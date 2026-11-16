@@ -108,13 +108,17 @@ No third-party Python syntax plugin is required.
 - Client: `neoclide/coc.nvim`
 - Client release commit:
   `c275ff5b4b6a646a1109dfd19b80f3884d488999`
-- Extensions: `coc-clangd` 0.33.0, `coc-pyright` 1.1.414
-- Language servers: system `clangd` 23.1.5, bundled Pyright 1.1.414
+- Extensions: `coc-clangd` 0.33.0
+- Language servers: system `clangd` 23.1.5, system Pyrefly 1.4.1
 - Runtime: Node.js 24 LTS
+- Pyrefly Coc configuration:
+  <https://pyrefly.org/en/docs/IDE/#vimneovim--cocnvim>
 
-Extensions are managed by coc through `g:coc_global_extensions`. The semantic
-profile maps coc's `CocSemType*` text-property highlight groups to the same
-JetBrains roles used by the lexical profiles.
+The C++ extension is managed by coc through `g:coc_global_extensions`. Pyrefly
+is registered through coc.nvim's official generic `languageserver` interface,
+as documented by Pyrefly. The semantic profile maps coc's `CocSemType*`
+text-property highlight groups to the same JetBrains roles used by the lexical
+profiles.
 
 ## Official language overlays
 

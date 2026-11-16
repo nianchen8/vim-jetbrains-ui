@@ -698,18 +698,18 @@
         "CocSemTypeEnum": "enum",
         "CocSemTypeEnumMember": "enum",
         "CocSemTypeEvent": "identifier",
-        "CocSemTypeFunction": "function_call",
         "CocSemTypeInterface": "type",
         "CocSemTypeKeyword": "keyword",
         "CocSemTypeMacro": "macro",
-        "CocSemTypeMethod": "function_call",
         "CocSemTypeModClassDeclaration": "type",
         "CocSemTypeModClassDefinition": "type",
+        "CocSemTypeModClassDefaultLibrary": "type",
         "CocSemTypeModClassGlobalScope": "type",
         "CocSemTypeModEnumDeclaration": "enum",
         "CocSemTypeModEnumMemberDeclaration": "enum",
         "CocSemTypeModFunctionDeclaration": "function",
         "CocSemTypeModFunctionDefinition": "function",
+        "CocSemTypeModFunctionDefaultLibrary": "function_call",
         "CocSemTypeModFunctionGlobalScope": "function_call",
         "CocSemTypeModMethodClassScope": "method",
         "CocSemTypeModMethodDeclaration": "method",
@@ -719,6 +719,7 @@
         "CocSemTypeModNamespaceGlobalScope": "namespace",
         "CocSemTypeModParameterDeclaration": "parameter",
         "CocSemTypeModParameterFunctionScope": "parameter",
+        "CocSemTypeModParameterSelfParameter": "parameter",
         "CocSemTypeModPropertyClassScope": "field",
         "CocSemTypeModPropertyDeclaration": "field",
         "CocSemTypeModTypeDeduced": "type",
@@ -737,9 +738,13 @@
         "CocSemTypeString": "string",
         "CocSemTypeStruct": "type",
         "CocSemTypeType": "type",
-        "CocSemTypeTypeParameter": "type",
+        "CocSemTypeTypeParameter": "type_parameter",
         "CocSemTypeVariable": "local_variable"
-      }
+      },
+      "ignored_groups": [
+        "CocSemTypeFunction",
+        "CocSemTypeMethod"
+      ]
     }
   }
 }

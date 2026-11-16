@@ -58,7 +58,9 @@ def load_mapped_groups(path: Path) -> set[str]:
     profile = data.get("profiles", {}).get("semantic-coc")
     if profile is None:
         raise ValueError(f"semantic-coc profile not found in {path}")
-    return set(profile.get("group_links", {}))
+    return set(profile.get("group_links", {})) | set(
+        profile.get("ignored_groups", [])
+    )
 
 
 def audit_file(

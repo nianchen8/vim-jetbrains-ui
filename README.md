@@ -3,8 +3,8 @@
 Convert a JetBrains `.icls` editor color scheme and its parent schemes into a
 standalone Vim color scheme.
 
-Current release: `0.2.3`. See [`CHANGELOG.md`](CHANGELOG.md) and the
-[`0.2.3 acceptance record`](resources/ACCEPTANCE.md).
+Current release: `0.3.0`. See [`CHANGELOG.md`](CHANGELOG.md) and the
+[`0.3.0 acceptance record`](resources/ACCEPTANCE.md).
 
 The repository is also a Vim plugin, so conversion can run from inside Vim.
 The generated color scheme has no runtime dependency on Python or another Vim
@@ -48,7 +48,7 @@ if g:icls2vim_enable_cpp_modern
 endif
 if g:icls2vim_enable_semantic_coc
   Plug 'neoclide/coc.nvim', {'branch': 'release'}
-  let g:coc_global_extensions = ['coc-clangd', 'coc-pyright']
+  let g:coc_global_extensions = ['coc-clangd']
 endif
 call plug#end()
 
@@ -66,8 +66,7 @@ The syntax profiles are optional. Without them, the generated color scheme
 remains dependency-free and uses Vim's native groups. The C/C++ profile uses an
 external syntax plugin; the Python profile extends Vim's maintained native
 syntax through `after/syntax` and does not require an external plugin. The
-semantic profile uses coc.nvim with clangd and the Pyright bundled by
-`coc-pyright`.
+semantic profile uses coc.nvim with clangd for C++ and Pyrefly for Python.
 
 Each integration has one switch. Setting a switch to `0` prevents its plugin
 from entering `runtimepath`, removes its profile from `g:icls2vim_profiles`, and
@@ -79,16 +78,41 @@ The plugin builds `g:icls2vim_profiles` from these switches during startup.
 Setting an explicit `g:icls2vim_profiles` list before `call plug#end()` remains
 available as an advanced override.
 
-The semantic switch requires Node.js LTS and `clangd`. Pyright is installed by
-`coc-pyright` itself and does not require a system package.
+The semantic switch requires Node.js LTS, `clangd`, and a `pyrefly` executable
+on `PATH`. On Arch Linux, the current system package is:
 
-The corresponding `~/.vim/coc-settings.json` is:
+```bash
+yay -S pyrefly-bin
+```
+
+Configure Pyrefly through Coc's official generic language-server interface:
 
 ```json
 {
-  "semanticTokens.enable": true
+  "semanticTokens.enable": true,
+  "pyright.enable": false,
+  "languageserver": {
+    "pyrefly": {
+      "command": "pyrefly",
+      "args": ["lsp"],
+      "filetypes": ["python"],
+      "rootPatterns": [
+        "pyrefly.toml",
+        "pyproject.toml",
+        ".git"
+      ],
+      "initializationOptions": {
+        "pyrefly": {
+          "typeCheckingMode": "default"
+        }
+      }
+    }
+  }
 }
 ```
+
+`pyright.enable` prevents a previously installed `coc-pyright` from starting a
+second Python provider. Do not run `coc-pyright` and Pyrefly together.
 
 ## In Vim
 
@@ -176,7 +200,7 @@ colorscheme islands-dark
 - In-editor `:ICls2Vim` command with no global shell-command installation
 - Optional `vim-cpp-modern` profile for finer C/C++ syntax groups
 - Optional `python-enhanced` profile for finer Python builtin groups
-- Optional `semantic-coc` profile for clangd/Pyright semantic tokens
+- Optional `semantic-coc` profile for clangd/Pyrefly semantic tokens
 
 The core scheme has no third-party plugin dependency. Syntax and semantic
 profiles are opt-in; IDE chrome and further plugin profiles remain outside the
@@ -197,7 +221,7 @@ For a non-interactive acceptance run against the current `~/.vimrc`:
 The script checks startup theme loading, profiles, representative C/C++/Python/
 Markdown token styles, 256-color fallbacks and `:ICls2Vim` generation. Add
 `--verbose` to print every accepted token. Add `--semantic` to wait for Coc and
-verify clangd/Pyright semantic tokens.
+verify clangd/Pyrefly semantic tokens.
 
 Audit every `CocSem*` group emitted by real source files:
 

@@ -236,14 +236,17 @@ roles:
 | `CocSemTypeClass`, `CocSemTypeStruct`, `CocSemTypeType` | type |
 | `CocSemTypeModTypeDeduced` | type |
 | `CocSemTypeParameter` | parameter |
-| `CocSemTypeTypeParameter` | type |
+| `CocSemTypeTypeParameter` | type parameter |
 | `CocSemTypeModTypeParameterDeclaration`, `CocSemTypeModTypeParameterClassScope` | type parameter |
+| `CocSemTypeModClassDefaultLibrary` | type |
+| `CocSemTypeModParameterSelfParameter` | parameter |
 | `CocSemTypeVariable` | local variable |
 | `CocSemTypeModVariableDeclaration`, `CocSemTypeModVariableFunctionScope`, `CocSemTypeModVariableReadonly` | local variable |
 | `CocSemTypeProperty`, `CocSemTypeEnumMember` | field and enum |
 | `CocSemTypeModPropertyDeclaration`, `CocSemTypeModPropertyClassScope` | field |
 | `CocSemTypeModEnumDeclaration`, `CocSemTypeModEnumMemberDeclaration` | enum |
-| `CocSemTypeFunction`, `CocSemTypeMethod` | function call and method |
+| `CocSemTypeFunction`, `CocSemTypeMethod` | native syntax fallback |
+| `CocSemTypeModFunctionDefaultLibrary` | function call |
 | `CocSemTypeModFunctionDeclaration`, `CocSemTypeModFunctionDefinition` | function declaration |
 | `CocSemTypeModMethodDeclaration`, `CocSemTypeModMethodDefinition`, `CocSemTypeModMethodClassScope`, `CocSemTypeModMethodReadonly` | method |
 | `CocSemTypeNamespace`, `CocSemTypeModNamespaceDeclaration`, `CocSemTypeModNamespaceGlobalScope` | namespace |
@@ -255,12 +258,18 @@ roles:
 coc applies changed semantic tokens as Vim text properties. The profile also
 maps declaration, definition, class-scope and function-scope modifier groups so
 specific combos take precedence over their base token types. The representative
-clangd and Pyright audit fixtures are kept under `tests/fixtures/`.
+clangd and Pyrefly audit fixtures are kept under `tests/fixtures/`.
 
-`coc-pyright` 1.1.414 classifies every Python annotation as `typeParameter`.
-The base group therefore maps to the normal type color, preventing `str`, `int`
-and `Final` from becoming cyan. clangd supplies modifier-specific type-parameter
-groups for C++, which retain the JetBrains type-parameter color.
+Pyrefly exposes a type-aware semantic stream through the standard Coc
+`languageserver` interface. Ordinary annotations use class/default-library
+tokens, while real generic parameters use `typeParameter`, so no
+`coc-pyright` compatibility workaround is needed.
+
+Pyrefly's base `Function` and `Method` groups cover both declarations and calls
+without declaration modifiers. Forcing either group to a single color would
+override Vim's accurate native function-declaration highlighting. They are
+therefore listed in `ignored_groups` and intentionally fall back to native Vim
+syntax; semantic audit treats this as coverage rather than a missing mapping.
 
 ## Approximate subset
 
@@ -314,7 +323,7 @@ The first converter should implement:
    unsupported keys
 8. An opt-in compatibility profile for `vim-cpp-modern`
 9. An opt-in compatibility profile for native Python syntax
-10. An opt-in semantic profile for coc.nvim with clangd and Pyright
+10. An opt-in semantic profile for coc.nvim with clangd and Pyrefly
 
 Frontend, Kotlin, Rust, IDE chrome and third-party plugin profiles should be
 added only after the core conversion is verified.

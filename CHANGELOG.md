@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.0 - 2026-11-16
+
+### Changed
+
+- Replaced the Python semantic backend with Pyrefly through coc.nvim's
+  official generic `languageserver` configuration.
+- Removed the `coc-pyright` annotation-color workaround. Pyrefly distinguishes
+  real type parameters from ordinary type annotations.
+
+### Added
+
+- Pyrefly `DefaultLibrary` and `selfParameter` compatibility mappings.
+- Type-aware Python semantic diagnostics and provider capability acceptance.
+- Explicit native-syntax fallback for Pyrefly's combined function and method
+  base groups.
+
+### Verified
+
+- Coc exposes all 19 tested Pyrefly language-server providers.
+- Representative Python and C++ files have complete semantic-group coverage.
+
 ## 0.2.3 - 2026-11-15
 
 ### Fixed

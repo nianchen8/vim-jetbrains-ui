@@ -21,6 +21,8 @@ class SemanticAuditTests(unittest.TestCase):
 
         self.assertIn("CocSemTypeClass", groups)
         self.assertIn("CocSemTypeModFunctionDeclaration", groups)
+        self.assertIn("CocSemTypeFunction", groups)
+        self.assertIn("CocSemTypeMethod", groups)
 
     @unittest.skipUnless(shutil.which("vim"), "Vim is required")
     def test_rejects_an_audit_with_no_observed_groups(self) -> None:

@@ -269,7 +269,7 @@ SEMANTIC_CASES = (
         PYTHON_SEMANTIC_LINES,
         2,
         9,
-        "CocSemTypeModMethodDefinition",
+        "CocSemTypeMethod",
     ),
     SemanticCase(
         "coc.python.function",
@@ -277,7 +277,7 @@ SEMANTIC_CASES = (
         PYTHON_SEMANTIC_LINES,
         5,
         5,
-        "CocSemTypeModFunctionDefinition",
+        "CocSemTypeFunction",
     ),
     SemanticCase(
         "coc.python.type_annotation",
@@ -285,7 +285,7 @@ SEMANTIC_CASES = (
         PYTHON_SEMANTIC_LINES,
         2,
         30,
-        "CocSemTypeTypeParameter",
+        "CocSemTypeModClassDefaultLibrary",
     ),
     SemanticCase(
         "coc.python.call",
@@ -293,8 +293,30 @@ SEMANTIC_CASES = (
         PYTHON_SEMANTIC_LINES,
         10,
         1,
-        "CocSemTypeFunction",
+        "CocSemTypeModFunctionDefaultLibrary",
     ),
+)
+
+PYREFLY_PROVIDERS = (
+    "callHierarchy",
+    "codeAction",
+    "codeLens",
+    "declaration",
+    "definition",
+    "documentHighlight",
+    "documentSymbol",
+    "foldingRange",
+    "hover",
+    "implementation",
+    "inlayHint",
+    "reference",
+    "rename",
+    "selectionRange",
+    "semanticTokens",
+    "signature",
+    "typeDefinition",
+    "typeHierarchy",
+    "workspaceSymbols",
 )
 
 
@@ -327,7 +349,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--semantic",
         action="store_true",
-        help="also wait for Coc and verify clangd/Pyright semantic tokens",
+        help="also wait for Coc and verify clangd/Pyrefly semantic tokens",
     )
     return parser.parse_args(argv)
 
@@ -465,6 +487,20 @@ def semantic_failures(
                     "  catch",
                     "    call add(rows, 'error|' . v:exception)",
                     "  endtry",
+                    *(
+                        [
+                            "  for name in " + json.dumps(PYREFLY_PROVIDERS),
+                            "    try",
+                            "      call add(rows, 'provider.' . name . '|' . "
+                            "CocHasProvider(name))",
+                            "    catch",
+                            "      call add(rows, 'error|' . v:exception)",
+                            "    endtry",
+                            "  endfor",
+                        ]
+                        if filename == "semantic.py"
+                        else []
+                    ),
                     "  for check in " + json.dumps(checks),
                     "    let highlights = []",
                     "    for prop in prop_list(check[1])",
@@ -533,6 +569,10 @@ def semantic_failures(
         if "error" in rows:
             failures.append(f"{filename}|semantic error|{rows['error']}")
             continue
+        if filename == "semantic.py":
+            for provider in PYREFLY_PROVIDERS:
+                if rows.get(f"provider.{provider}") != "v:true":
+                    failures.append(f"{filename}|provider missing|{provider}")
         for case in cases:
             highlights = rows.get(case.label, "").split(",")
             if case.highlight not in highlights:

@@ -197,27 +197,40 @@ class MappingCatalogTests(unittest.TestCase):
             "CocSemTypeBracket": "delimiter",
             "CocSemTypeClass": "type",
             "CocSemTypeEnumMember": "enum",
-            "CocSemTypeFunction": "function_call",
             "CocSemTypeModEnumDeclaration": "enum",
             "CocSemTypeModEnumMemberDeclaration": "enum",
+            "CocSemTypeModClassDefaultLibrary": "type",
             "CocSemTypeModFunctionDeclaration": "function",
+            "CocSemTypeModFunctionDefaultLibrary": "function_call",
             "CocSemTypeModFunctionGlobalScope": "function_call",
             "CocSemTypeModMethodClassScope": "method",
             "CocSemTypeModMethodReadonly": "method",
             "CocSemTypeModNamespaceDeclaration": "namespace",
             "CocSemTypeModNamespaceGlobalScope": "namespace",
             "CocSemTypeParameter": "parameter",
+            "CocSemTypeModParameterSelfParameter": "parameter",
             "CocSemTypeProperty": "field",
             "CocSemTypeModTypeDeduced": "type",
             "CocSemTypeModTypeParameterClassScope": "type_parameter",
             "CocSemTypeModTypeParameterDeclaration": "type_parameter",
-            "CocSemTypeTypeParameter": "type",
+            "CocSemTypeTypeParameter": "type_parameter",
             "CocSemTypeVariable": "local_variable",
             "CocSemTypeModVariableReadonly": "local_variable",
         }
         for group, role in expected.items():
             with self.subTest(group=group):
                 self.assertEqual(role, catalog.group_links.get(group))
+        self.assertNotIn("CocSemTypeFunction", catalog.group_links)
+        self.assertNotIn("CocSemTypeMethod", catalog.group_links)
+        profile = json.loads(
+            (
+                REPO_ROOT / "src" / "icls2vim" / "data" / "mappings.json"
+            ).read_text(encoding="utf-8")
+        )["profiles"]["semantic-coc"]
+        self.assertEqual(
+            ["CocSemTypeFunction", "CocSemTypeMethod"],
+            profile.get("ignored_groups"),
+        )
 
     def test_rejects_unknown_mapping_profile(self) -> None:
         with self.assertRaisesRegex(
@@ -507,12 +520,31 @@ class ConversionTests(unittest.TestCase):
                 "highlight! link CocSemTypeModFunctionDeclaration Function",
                 theme,
             )
-            self.assertIn("highlight! link CocSemTypeTypeParameter Type", theme)
+            self.assertIn(
+                "highlight! link CocSemTypeTypeParameter IclsTypeParameter",
+                theme,
+            )
             self.assertIn(
                 "highlight! link CocSemTypeModTypeParameterClassScope "
                 "IclsTypeParameter",
                 theme,
             )
+            self.assertIn(
+                "highlight! link CocSemTypeModClassDefaultLibrary Type",
+                theme,
+            )
+            self.assertIn(
+                "highlight! link CocSemTypeModFunctionDefaultLibrary "
+                "IclsFunctionCall",
+                theme,
+            )
+            self.assertIn(
+                "highlight! link CocSemTypeModParameterSelfParameter "
+                "IclsParameter",
+                theme,
+            )
+            self.assertNotIn("highlight! link CocSemTypeFunction ", theme)
+            self.assertNotIn("highlight! link CocSemTypeMethod ", theme)
 
     @unittest.skipUnless(shutil.which("vim"), "Vim is required")
     def test_python_profile_reapplies_links_after_native_syntax(self) -> None:

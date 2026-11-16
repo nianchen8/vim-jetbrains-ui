@@ -1,8 +1,8 @@
-# 0.2.3 acceptance record
+# 0.3.0 acceptance record
 
 ## Environment
 
-- Date: 2026-11-15
+- Date: 2026-11-16
 - Vim: 9.2, included patches 1-1178
 - Python: 3.14.10
 - uv: 0.13.8
@@ -10,7 +10,8 @@
 - Node.js: 24.22.3 LTS
 - clangd: 23.1.5
 - coc.nvim: release branch `c275ff5`
-- coc extensions: `coc-clangd` 0.33.0, `coc-pyright` 1.1.414
+- coc extensions: `coc-clangd` 0.33.0
+- Python language server: system `pyrefly` 1.4.1
 - Active profiles: `vim-cpp-modern`, `python-enhanced`, `semantic-coc`
 - Global `icls2vim` command: not installed
 
@@ -38,7 +39,8 @@
 | Python semantics | class, method, function, call, annotation | Coc semantic tokens | pass |
 | C++ semantics | type parameters retain modifier color | Coc type-parameter groups | pass |
 | C++ semantic audit | 34 observed `CocSem*` groups | zero unmapped | pass |
-| Python semantic audit | 13 observed `CocSem*` groups | zero unmapped | pass |
+| Python semantic audit | 12 observed `CocSem*` groups | zero unmapped | pass |
+| Pyrefly capabilities | completion, navigation, diagnostics and semantic providers | 19 providers | pass |
 
 ## Conversion command
 
@@ -52,7 +54,7 @@ directory:
 The acceptance run did not require the global `icls2vim` executable.
 
 The semantic acceptance waits for Coc to initialize and reads the actual Vim
-text properties created by clangd and Pyright.
+text properties created by clangd and Pyrefly.
 
 The semantic audit runs both representative fixtures and rejects unknown
 groups, zero observations and provider startup failures:
