@@ -8,7 +8,7 @@
   "counts": {
     "attributes": 301,
     "colors": 130,
-    "mapped_attribute_keys": 46,
+    "mapped_attribute_keys": 47,
     "mapped_color_keys": 12
   },
   "mapped_attributes": {
@@ -128,6 +128,9 @@
     ],
     "HYPERLINK_ATTRIBUTES": [
       "Underlined"
+    ],
+    "INLAY_TEXT_WITHOUT_BACKGROUND": [
+      "IclsInlayHint"
     ],
     "MARKDOWN_AUTO_LINK": [
       "IclsMarkdownAutoLink"
@@ -368,7 +371,6 @@
     "INLAY_BUTTON_HINT",
     "INLAY_BUTTON_HOVERED",
     "INLAY_DEFAULT",
-    "INLAY_TEXT_WITHOUT_BACKGROUND",
     "INLINE_PARAMETER_HINT",
     "INLINE_PARAMETER_HINT_CURRENT",
     "INLINE_PARAMETER_HINT_HIGHLIGHTED",

@@ -133,6 +133,7 @@ def render_theme(
         "endif",
         "",
         f"let g:colors_name = '{name}'",
+        f"let g:icls2vim_colorscheme = '{name}'",
         f"set background={'light' if color_luminance(normal_background) >= 0.5 else 'dark'}",
         "",
     ]

@@ -7,16 +7,18 @@ if exists("syntax_on")
 endif
 
 let g:colors_name = 'islands-dark'
+let g:icls2vim_colorscheme = 'islands-dark'
 set background=dark
 
 highlight Normal guifg=#bcbec4 guibg=#191a1c guisp=NONE gui=NONE ctermfg=250 ctermbg=234 cterm=NONE
+highlight IclsInlayHint guifg=#727782 guibg=NONE guisp=NONE gui=NONE ctermfg=243 ctermbg=NONE cterm=NONE
 highlight Identifier guifg=#bcbec4 guibg=NONE guisp=NONE gui=NONE ctermfg=250 ctermbg=NONE cterm=NONE
 highlight IclsLocalVariable guifg=#bcbec4 guibg=NONE guisp=NONE gui=NONE ctermfg=250 ctermbg=NONE cterm=NONE
 highlight IclsParameter guifg=#bcbec4 guibg=NONE guisp=NONE gui=NONE ctermfg=250 ctermbg=NONE cterm=NONE
 highlight IclsReassignedLocalVariable guifg=#bcbec4 guibg=NONE guisp=#84868c gui=underline ctermfg=250 ctermbg=NONE cterm=underline ctermul=102
 highlight IclsReassignedParameter guifg=#bcbec4 guibg=NONE guisp=#84868c gui=underline ctermfg=250 ctermbg=NONE cterm=underline ctermul=102
 highlight IclsField guifg=#c77dbb guibg=NONE guisp=NONE gui=NONE ctermfg=175 ctermbg=NONE cterm=NONE
-highlight IclsStaticField guifg=#c77dbb guibg=NONE guisp=NONE gui=italic ctermfg=175 ctermbg=NONE cterm=italic
+highlight IclsStaticField guifg=#c77dbb guibg=NONE guisp=NONE gui=NONE ctermfg=175 ctermbg=NONE cterm=NONE
 highlight Function guifg=#56a8f5 guibg=NONE guisp=NONE gui=NONE ctermfg=75 ctermbg=NONE cterm=NONE
 highlight IclsFunctionCall guifg=#bcbec4 guibg=NONE guisp=NONE gui=NONE ctermfg=250 ctermbg=NONE cterm=NONE
 highlight IclsMethod guifg=#57aaf7 guibg=NONE guisp=NONE gui=NONE ctermfg=75 ctermbg=NONE cterm=NONE
@@ -38,15 +40,15 @@ highlight Include guifg=#cf8e6d guibg=NONE guisp=NONE gui=NONE ctermfg=173 cterm
 highlight PreCondit guifg=#cf8e6d guibg=NONE guisp=NONE gui=NONE ctermfg=173 ctermbg=NONE cterm=NONE
 highlight Define guifg=#b3ae60 guibg=NONE guisp=NONE gui=NONE ctermfg=143 ctermbg=NONE cterm=NONE
 highlight Macro guifg=#b3ae60 guibg=NONE guisp=NONE gui=NONE ctermfg=143 ctermbg=NONE cterm=NONE
-highlight IclsEnum guifg=#c77dbb guibg=NONE guisp=NONE gui=italic ctermfg=175 ctermbg=NONE cterm=italic
+highlight IclsEnum guifg=#c77dbb guibg=NONE guisp=NONE gui=NONE ctermfg=175 ctermbg=NONE cterm=NONE
 highlight Label guifg=NONE guibg=NONE guisp=#808080 gui=bold,underline ctermfg=NONE ctermbg=NONE cterm=bold,underline ctermul=244
-highlight Constant guifg=#c77dbb guibg=NONE guisp=NONE gui=italic ctermfg=175 ctermbg=NONE cterm=italic
+highlight Constant guifg=#c77dbb guibg=NONE guisp=NONE gui=NONE ctermfg=175 ctermbg=NONE cterm=NONE
 highlight String guifg=#6aab73 guibg=NONE guisp=NONE gui=NONE ctermfg=71 ctermbg=NONE cterm=NONE
 highlight Character guifg=#6aab73 guibg=NONE guisp=NONE gui=NONE ctermfg=71 ctermbg=NONE cterm=NONE
 highlight Number guifg=#2aacb8 guibg=NONE guisp=NONE gui=NONE ctermfg=37 ctermbg=NONE cterm=NONE
 highlight Float guifg=#2aacb8 guibg=NONE guisp=NONE gui=NONE ctermfg=37 ctermbg=NONE cterm=NONE
 highlight Comment guifg=#7a7e85 guibg=NONE guisp=NONE gui=NONE ctermfg=244 ctermbg=NONE cterm=NONE
-highlight SpecialComment guifg=#5f826b guibg=NONE guisp=NONE gui=italic ctermfg=65 ctermbg=NONE cterm=italic
+highlight SpecialComment guifg=#5f826b guibg=NONE guisp=NONE gui=NONE ctermfg=65 ctermbg=NONE cterm=NONE
 highlight IclsDocTag guifg=#67a37c guibg=NONE guisp=NONE gui=underline ctermfg=72 ctermbg=NONE cterm=underline
 highlight IclsDocMarkup guifg=#68a67e guibg=NONE guisp=NONE gui=NONE ctermfg=72 ctermbg=NONE cterm=NONE
 highlight Operator guifg=#bcbec4 guibg=NONE guisp=NONE gui=NONE ctermfg=250 ctermbg=NONE cterm=NONE
@@ -60,7 +62,7 @@ highlight ErrorMsg guifg=NONE guibg=NONE guisp=#fa6675 gui=undercurl ctermfg=NON
 highlight ErrorText guifg=NONE guibg=NONE guisp=#fa6675 gui=undercurl ctermfg=NONE ctermbg=NONE cterm=undercurl ctermul=204
 highlight WarningMsg guifg=NONE guibg=NONE guisp=#f2c55c gui=undercurl ctermfg=NONE ctermbg=NONE cterm=undercurl ctermul=221
 highlight WarningText guifg=NONE guibg=NONE guisp=#f2c55c gui=undercurl ctermfg=NONE ctermbg=NONE cterm=undercurl ctermul=221
-highlight Todo guifg=#8bb33d guibg=NONE guisp=NONE gui=italic ctermfg=107 ctermbg=NONE cterm=italic
+highlight Todo guifg=#8bb33d guibg=NONE guisp=NONE gui=NONE ctermfg=107 ctermbg=NONE cterm=NONE
 highlight Underlined guifg=#548af7 guibg=NONE guisp=#548af7 gui=underline ctermfg=69 ctermbg=NONE cterm=underline ctermul=69
 highlight Search guifg=NONE guibg=#2d543f guisp=NONE gui=NONE ctermfg=NONE ctermbg=238 cterm=NONE
 highlight IncSearch guifg=NONE guibg=#114957 guisp=#165e70 gui=NONE ctermfg=NONE ctermbg=23 cterm=NONE ctermul=23
@@ -213,3 +215,9 @@ highlight! link markdownOrderedListMarker Statement
 highlight! link markdownRule Comment
 highlight! link markdownUrl IclsMarkdownLink
 highlight! link markdownUrlTitle String
+highlight! link pythonBuiltinFunc IclsFunctionCall
+highlight! link pythonBuiltinObj Identifier
+highlight! link pythonBuiltinType Type
+highlight! link pythonEllipsis Operator
+highlight! link pythonExceptions Type
+highlight! link pythonNone Statement

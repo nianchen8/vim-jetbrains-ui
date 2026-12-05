@@ -1,8 +1,8 @@
-# 0.4.1 acceptance record
+# 0.5.0 acceptance record
 
 ## Environment
 
-- Date: 2026-11-16
+- Date: 2026-12-05
 - Vim: 9.2, included patches 1-1178
 - Python: 3.14.10
 - uv: 0.13.8
@@ -42,6 +42,10 @@
 | C++ semantic audit | 34 observed `CocSem*` groups | zero unmapped | pass |
 | Python semantic audit | 23 observed `CocSem*` groups | zero unmapped | pass |
 | Basedpyright capabilities | completion, navigation, diagnostics and semantic providers | 15 providers | pass |
+| External theme isolation | third-party links absent from generated theme | no `Coc*` or external C/C++ links | pass |
+| Runtime opt-in | enable `semantic-coc` for the active theme | mappings applied | pass |
+| Runtime detach | disable profile or switch theme | previous groups restored | pass |
+| Coc inlay hint | type and parameter hints | `#727782` foreground, no background | pass |
 
 ## Conversion command
 
@@ -68,6 +72,11 @@ groups, zero observations and provider startup failures:
 
 Feature-switch acceptance verifies that disabling C++, Python or semantic
 integration removes its profile and runtime plugin/service from startup.
+
+External integrations are runtime adapters. `vim-cpp-modern` and
+`semantic-coc` mappings are not embedded in the standalone color scheme. Real
+Vim checks cover explicit enable, theme switching, and restoration of saved
+highlight groups.
 
 ## Known boundary
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .model import ConversionError
@@ -23,6 +23,11 @@ class Role:
 class MappingCatalog:
     roles: dict[str, Role]
     group_links: dict[str, str]
+    external_group_links: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def all_group_links(self) -> dict[str, str]:
+        return {**self.group_links, **self.external_group_links}
 
 
 def load_mappings(
@@ -46,19 +51,31 @@ def load_mappings(
         roles[name] = Role(keys=keys, groups=groups)
 
     group_links = dict(data.get("group_links", {}))
+    external_group_links: dict[str, str] = {}
     profile_data = data.get("profiles", {})
     for profile_name in profiles:
         profile_entry = profile_data.get(profile_name)
         if profile_entry is None:
             raise ConversionError(f"unknown mapping profile {profile_name!r}")
-        group_links.update(profile_entry.get("group_links", {}))
-
-    for group, role_name in group_links.items():
-        if role_name not in roles:
+        external = profile_entry.get("external", False)
+        if not isinstance(external, bool):
             raise ConversionError(
-                f"group link {group!r} refers to unknown role {role_name!r}"
+                f"mapping profile {profile_name!r} external must be a boolean"
             )
+        target = external_group_links if external else group_links
+        target.update(profile_entry.get("group_links", {}))
+
+    for links in (group_links, external_group_links):
+        for group, role_name in links.items():
+            if role_name not in roles:
+                raise ConversionError(
+                    f"group link {group!r} refers to unknown role {role_name!r}"
+                )
 
     if not roles:
         raise ConversionError(f"mapping catalog {path} contains no roles")
-    return MappingCatalog(roles=roles, group_links=group_links)
+    return MappingCatalog(
+        roles=roles,
+        group_links=group_links,
+        external_group_links=external_group_links,
+    )

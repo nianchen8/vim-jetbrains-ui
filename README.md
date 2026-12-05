@@ -3,12 +3,37 @@
 Convert a JetBrains `.icls` editor color scheme and its parent schemes into a
 standalone Vim color scheme.
 
-Current release: `0.4.1`. See [`CHANGELOG.md`](CHANGELOG.md) and the
-[`0.4.1 acceptance record`](resources/ACCEPTANCE.md).
+Current release: `0.5.0`. See [`CHANGELOG.md`](CHANGELOG.md) and the
+[`0.5.0 acceptance record`](resources/ACCEPTANCE.md).
 
 The repository is also a Vim plugin, so conversion can run from inside Vim.
 The generated color scheme has no runtime dependency on Python or another Vim
 plugin, and the plugin does not change terminal colors or editor behavior.
+
+## Architecture
+
+The project has three isolated layers:
+
+```text
+core theme and converter
+internal optional profiles
+external plugin/process integrations
+```
+
+The core is dependency-free. `python-enhanced` is an internal, opt-in syntax
+profile. `vim-cpp-modern` and `semantic-coc` are external integrations.
+
+External mappings are never written into the generated colorscheme. They are
+applied by a runtime adapter only when:
+
+1. the integration is listed in `g:icls2vim_profiles`;
+2. the generated `islands-dark` theme is active.
+
+Switching to another colorscheme or disabling the profile restores the
+third-party highlight groups that were present before activation.
+
+This keeps a separately installed Coc or `vim-cpp-modern` configuration
+unchanged unless the user explicitly requests the integration.
 
 ## Inputs
 
@@ -78,6 +103,17 @@ and owns them.
 The plugin builds `g:icls2vim_profiles` from these switches during startup.
 Setting an explicit `g:icls2vim_profiles` list before `call plug#end()` remains
 available as an advanced override.
+
+External integrations can also be controlled at runtime:
+
+```vim
+:ICls2VimProfileEnable semantic-coc
+:ICls2VimProfileDisable semantic-coc
+:ICls2VimIntegrationStatus
+```
+
+`semantic-coc` configures visible Coc UI mappings. It does not install or
+enable Coc, clangd, or Basedpyright on the user's behalf.
 
 Set `g:icls2vim_disable_italics = 1` before running `:ICls2Vim` when the
 terminal clips italic glyphs. Only the italic component is removed:
@@ -164,15 +200,17 @@ reports/islands-dark.json
 Use `-o/--output` and `--report` to override the destinations, or
 `--no-report` to omit the JSON report.
 
-Use `--profile vim-cpp-modern` when generating a theme that will be used with
-the optional syntax profiles:
+Use `--profile` for internal profile links that should be embedded in a
+standalone generated theme:
 
 ```bash
 uv run icls2vim samples/Islands_Dark.icls \
-  --profile vim-cpp-modern \
-  --profile python-enhanced \
-  --profile semantic-coc
+  --profile python-enhanced
 ```
+
+`vim-cpp-modern` and `semantic-coc` require the Vim plugin runtime adapter.
+Passing those profiles to the CLI does not bake third-party group links into a
+standalone colorscheme.
 
 Use `--mappings` to select an alternate external mapping catalog.
 
@@ -211,10 +249,11 @@ colorscheme islands-dark
 - Optional `vim-cpp-modern` profile for finer C/C++ syntax groups
 - Optional `python-enhanced` profile for finer Python builtin groups
 - Optional `semantic-coc` profile for clangd/Basedpyright semantic tokens
+- Runtime-only external integration mappings with restore on detach
 
-The core scheme has no third-party plugin dependency. Syntax and semantic
-profiles are opt-in; IDE chrome and further plugin profiles remain outside the
-current scope.
+The core scheme has no third-party plugin dependency. Internal and external
+profiles are opt-in. External integrations are isolated from the core theme
+and from each other.
 
 ## Tests
 

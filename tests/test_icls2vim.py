@@ -164,7 +164,16 @@ class MappingCatalogTests(unittest.TestCase):
         }
         for group, role in expected.items():
             with self.subTest(group=group):
-                self.assertEqual(role, catalog.group_links.get(group))
+                self.assertEqual(role, catalog.all_group_links.get(group))
+        for group in (
+            "cBuiltinType",
+            "cppBuiltinType",
+            "cppSTLbool",
+            "cppSTLtype",
+            "cppAttribute",
+        ):
+            with self.subTest(external_only=group):
+                self.assertNotIn(group, catalog.group_links)
 
     def test_loads_python_enhanced_profile(self) -> None:
         catalog = load_mappings(profiles=("python-enhanced",))
@@ -186,14 +195,17 @@ class MappingCatalogTests(unittest.TestCase):
             profiles=("vim-cpp-modern", "python-enhanced", "semantic-coc")
         )
 
-        self.assertEqual("keyword", catalog.group_links["cBuiltinType"])
+        self.assertEqual("keyword", catalog.external_group_links["cBuiltinType"])
         self.assertEqual("type", catalog.group_links["pythonBuiltinType"])
-        self.assertEqual("type", catalog.group_links["CocSemTypeClass"])
+        self.assertEqual("type", catalog.external_group_links["CocSemTypeClass"])
 
     def test_loads_coc_semantic_profile(self) -> None:
         catalog = load_mappings(profiles=("semantic-coc",))
 
         expected = {
+            "CocInlayHint": "inlay_hint",
+            "CocInlayHintParameter": "inlay_hint",
+            "CocInlayHintType": "inlay_hint",
             "CocSemTypeBracket": "delimiter",
             "CocSemTypeClass": "type",
             "CocSemTypeEnumMember": "enum",
@@ -228,7 +240,13 @@ class MappingCatalogTests(unittest.TestCase):
         }
         for group, role in expected.items():
             with self.subTest(group=group):
-                self.assertEqual(role, catalog.group_links.get(group))
+                self.assertEqual(role, catalog.external_group_links.get(group))
+                self.assertNotIn(group, catalog.group_links)
+
+        self.assertEqual(
+            "INLAY_TEXT_WITHOUT_BACKGROUND",
+            catalog.roles["inlay_hint"].keys[0],
+        )
 
     def test_rejects_unknown_mapping_profile(self) -> None:
         with self.assertRaisesRegex(
@@ -467,6 +485,10 @@ class ConversionTests(unittest.TestCase):
             self.assertEqual(report.as_dict(), persisted)
             self.assertIn("let g:colors_name = 'islands-dark'", theme)
             self.assertIn(
+                "let g:icls2vim_colorscheme = 'islands-dark'",
+                theme,
+            )
+            self.assertIn(
                 "highlight Normal guifg=#bcbec4 guibg=#191a1c",
                 theme,
             )
@@ -520,7 +542,7 @@ class ConversionTests(unittest.TestCase):
 
         self.assertTrue(args.disable_italics)
 
-    def test_generates_optional_cpp_modern_group_links(self) -> None:
+    def test_generates_internal_profile_links_only(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "colors" / "islands-dark.vim"
             icls2vim.convert_file(
@@ -536,58 +558,25 @@ class ConversionTests(unittest.TestCase):
             )
             theme = output.read_text(encoding="utf-8")
 
-            self.assertIn("highlight! link cBuiltinType Statement", theme)
-            self.assertIn("highlight! link cppSTLtype Type", theme)
             self.assertIn("highlight! link pythonBuiltinType Type", theme)
             self.assertIn(
                 "highlight! link pythonBuiltinFunc IclsFunctionCall",
                 theme,
             )
-            self.assertIn("highlight! link CocSemTypeClass Type", theme)
             self.assertIn(
-                "highlight! link CocSemTypeModFunctionDeclaration Function",
+                "highlight IclsInlayHint guifg=#727782 guibg=NONE",
                 theme,
             )
-            self.assertIn(
-                "highlight! link CocSemTypeTypeParameter IclsTypeParameter",
-                theme,
-            )
-            self.assertIn(
-                "highlight! link CocSemTypeModTypeParameterClassScope "
-                "IclsTypeParameter",
-                theme,
-            )
-            self.assertIn(
-                "highlight! link CocSemTypeModClassDefaultLibrary Type",
-                theme,
-            )
-            self.assertIn(
-                "highlight! link CocSemTypeModFunctionDefaultLibrary "
-                "IclsFunctionCall",
-                theme,
-            )
-            self.assertIn(
-                "highlight! link CocSemTypeModParameterSelfParameter "
-                "IclsParameter",
-                theme,
-            )
-            self.assertIn(
-                "highlight! link CocSemTypeModPropertyStatic "
-                "IclsStaticField",
-                theme,
-            )
-            self.assertIn(
-                "highlight! link CocSemTypeSelfParameter IclsParameter",
-                theme,
-            )
-            self.assertIn(
-                "highlight! link CocSemTypeFunction IclsFunctionCall",
-                theme,
-            )
-            self.assertIn(
-                "highlight! link CocSemTypeMethod IclsFunctionCall",
-                theme,
-            )
+            for group in (
+                "CocInlayHint",
+                "CocInlayHintType",
+                "CocInlayHintParameter",
+                "CocSemTypeClass",
+                "cBuiltinType",
+                "cppSTLtype",
+            ):
+                with self.subTest(group=group):
+                    self.assertNotIn(f"highlight! link {group} ", theme)
 
     @unittest.skipUnless(shutil.which("vim"), "Vim is required")
     def test_python_profile_reapplies_links_after_native_syntax(self) -> None:
@@ -1003,6 +992,133 @@ class VimCommandTests(unittest.TestCase):
                 json.loads(result.read_text(encoding="utf-8")),
             )
 
+    def test_external_integration_is_opt_in_and_reversible(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            result = root / "integration.json"
+            script = root / "integration.vim"
+            script.write_text(
+                "\n".join(
+                    [
+                        "set nocompatible",
+                        f"set runtimepath^={REPO_ROOT}",
+                        "syntax on",
+                        "let g:icls2vim_profiles = []",
+                        "runtime plugin/icls2vim.vim",
+                        "colorscheme islands-dark",
+                        "let g:rows = {}",
+                        "let g:coc_global_extensions = ['external-coc']",
+                        "let g:rows.before = json_encode(hlget('CocInlayHint'))",
+                        "let g:rows.before_fg = synIDattr("
+                        "synIDtrans(hlID('CocInlayHintType')), 'fg#', 'gui')",
+                        "highlight CocInlayHint guifg=#112233 guibg=NONE "
+                        "guisp=NONE gui=NONE",
+                        "let g:baseline = json_encode(hlget('CocInlayHint'))",
+                        "ICls2VimProfileEnable semantic-coc",
+                        "let g:rows.enabled = "
+                        "index(g:icls2vim_profiles, 'semantic-coc') >= 0",
+                        "let g:rows.enabled_fg = synIDattr("
+                        "synIDtrans(hlID('CocInlayHintType')), 'fg#', 'gui')",
+                        "let g:rows.enabled_bg = synIDattr("
+                        "synIDtrans(hlID('CocInlayHintType')), 'bg#', 'gui')",
+                        "ICls2VimProfileDisable semantic-coc",
+                        "let g:rows.disabled = "
+                        "index(g:icls2vim_profiles, 'semantic-coc') < 0",
+                        "let g:rows.restored = "
+                        "json_encode(hlget('CocInlayHint')) ==# g:baseline",
+                        "let g:rows.coc_config = g:coc_global_extensions",
+                        f"call writefile([json_encode(g:rows)], "
+                        f"{json.dumps(str(result))})",
+                        "qa!",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [
+                    str(shutil.which("vim")),
+                    "-Nu",
+                    "NONE",
+                    "-i",
+                    "NONE",
+                    "-n",
+                    "-X",
+                    "-es",
+                    "-S",
+                    str(script),
+                ],
+                check=True,
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+
+            rows = json.loads(result.read_text(encoding="utf-8"))
+            self.assertNotEqual("#727782", rows["before_fg"])
+            self.assertTrue(rows["enabled"])
+            self.assertEqual("#727782", rows["enabled_fg"])
+            self.assertEqual("", rows["enabled_bg"])
+            self.assertTrue(rows["disabled"])
+            self.assertTrue(rows["restored"])
+            self.assertEqual(["external-coc"], rows["coc_config"])
+
+    def test_external_integration_detaches_when_theme_changes(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            colors = root / "colors"
+            colors.mkdir()
+            (colors / "other.vim").write_text(
+                "highlight clear\nlet g:colors_name = 'other'\n",
+                encoding="utf-8",
+            )
+            result = root / "theme-switch.json"
+            script = root / "theme-switch.vim"
+            script.write_text(
+                "\n".join(
+                    [
+                        "set nocompatible",
+                        f"set runtimepath^={root}",
+                        f"set runtimepath^={REPO_ROOT}",
+                        "syntax on",
+                        "let g:icls2vim_profiles = ['semantic-coc']",
+                        "runtime plugin/icls2vim.vim",
+                        "colorscheme islands-dark",
+                        "let g:rows = {}",
+                        "let g:rows.active_fg = synIDattr("
+                        "synIDtrans(hlID('CocInlayHintType')), 'fg#', 'gui')",
+                        "colorscheme other",
+                        "let g:rows.other_fg = synIDattr("
+                        "synIDtrans(hlID('CocInlayHintType')), 'fg#', 'gui')",
+                        f"call writefile([json_encode(g:rows)], "
+                        f"{json.dumps(str(result))})",
+                        "qa!",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [
+                    str(shutil.which("vim")),
+                    "-Nu",
+                    "NONE",
+                    "-i",
+                    "NONE",
+                    "-n",
+                    "-X",
+                    "-es",
+                    "-S",
+                    str(script),
+                ],
+                check=True,
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+
+            rows = json.loads(result.read_text(encoding="utf-8"))
+            self.assertEqual("#727782", rows["active_fg"])
+            self.assertNotEqual("#727782", rows["other_fg"])
+
     def capture_vim_error(self, script_lines: list[str]) -> str:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -1116,15 +1232,15 @@ class VimCommandTests(unittest.TestCase):
                 output.read_text(encoding="utf-8"),
             )
             self.assertIn(
-                "highlight! link cBuiltinType Statement",
-                output.read_text(encoding="utf-8"),
-            )
-            self.assertIn(
                 "highlight! link pythonBuiltinType Type",
                 output.read_text(encoding="utf-8"),
             )
-            self.assertIn(
-                "highlight! link CocSemTypeClass Type",
+            self.assertNotIn(
+                "highlight! link cBuiltinType ",
+                output.read_text(encoding="utf-8"),
+            )
+            self.assertNotIn(
+                "highlight! link CocSemTypeClass ",
                 output.read_text(encoding="utf-8"),
             )
             self.assertNotIn(

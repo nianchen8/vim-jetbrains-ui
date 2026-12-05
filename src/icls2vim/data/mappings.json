@@ -9,6 +9,15 @@
         "Normal"
       ]
     },
+    "inlay_hint": {
+      "keys": [
+        "INLAY_TEXT_WITHOUT_BACKGROUND",
+        "INLAY_DEFAULT"
+      ],
+      "groups": [
+        "IclsInlayHint"
+      ]
+    },
     "identifier": {
       "keys": [
         "DEFAULT_IDENTIFIER",
@@ -651,6 +660,7 @@
   },
   "profiles": {
     "vim-cpp-modern": {
+      "external": true,
       "group_links": {
         "cBuiltinType": "keyword",
         "cppBuiltinType": "keyword",
@@ -679,6 +689,7 @@
       }
     },
     "python-enhanced": {
+      "external": false,
       "group_links": {
         "pythonBuiltinFunc": "function_call",
         "pythonBuiltinObj": "identifier",
@@ -689,7 +700,11 @@
       }
     },
     "semantic-coc": {
+      "external": true,
       "group_links": {
+        "CocInlayHint": "inlay_hint",
+        "CocInlayHintParameter": "inlay_hint",
+        "CocInlayHintType": "inlay_hint",
         "CocSemTypeBoolean": "keyword",
         "CocSemTypeBracket": "delimiter",
         "CocSemTypeClass": "type",

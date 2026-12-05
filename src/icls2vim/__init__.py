@@ -1,6 +1,6 @@
 """JetBrains editor color scheme to Vim converter."""
 
-__version__ = "0.4.1"
+__version__ = "0.5.0"
 
 from .api import convert_file
 from .model import ConversionError, ConversionReport

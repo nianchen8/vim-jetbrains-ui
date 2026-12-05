@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.5.0 - 2026-12-05
+
+### Changed
+
+- External integration mappings are applied by a runtime adapter instead of
+  being embedded in generated colorschemes.
+- `vim-cpp-modern` and `semantic-coc` now detach and restore third-party
+  highlight groups when disabled or when another colorscheme becomes active.
+- Core, internal, and external capability boundaries are explicit in the
+  mapping catalog.
+
+### Added
+
+- `:ICls2VimProfileEnable`, `:ICls2VimProfileDisable`, and
+  `:ICls2VimIntegrationStatus`.
+- JetBrains inlay-hint styling using
+  `INLAY_TEXT_WITHOUT_BACKGROUND`.
+- Repository working agreement in `AGENTS.md`.
+
+### Verified
+
+- Opt-in and restore behavior covered by real Vim tests.
+- External profile links are absent from standalone generated themes.
+
 ## 0.4.1 - 2026-11-16
 
 ### Added

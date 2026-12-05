@@ -183,11 +183,13 @@ unless a syntax or UI plugin uses those groups:
 - HTML/XML/CSS/JavaScript groups
 - Kotlin and Rust groups
 - Markdown groups
-- Coc semantic, inlay-hint and floating-window groups
+- Coc semantic, inlay-hint and floating-window groups through the opt-in
+  `semantic-coc` runtime adapter
 - indent-guide and VCS-gutter groups
 
-Language mappings must be isolated in profiles rather than mixed into the core
-theme.
+External language and UI mappings must be applied by runtime adapters rather
+than embedded in the core theme. The adapters save and restore affected
+third-party groups when detached.
 
 ### `vim-cpp-modern` profile
 
@@ -212,6 +214,9 @@ the covered C/C++ builtin types to `cBuiltinType` and `cppBuiltinType`. The
 profile maps those groups to keyword color and leaves native `cType` mapped to
 type color. `cppType` remains a keyword fallback for builtin C++ types not yet
 listed by the plugin.
+
+This profile is external. Its mappings are applied only while the generated
+theme and integration are both active.
 
 ### `python-enhanced` profile
 
@@ -267,6 +272,14 @@ coc applies changed semantic tokens as Vim text properties. The profile also
 maps declaration, definition, class-scope and function-scope modifier groups so
 specific combos take precedence over their base token types. The representative
 clangd and Basedpyright audit fixtures are kept under `tests/fixtures/`.
+
+Inlay hints use `INLAY_TEXT_WITHOUT_BACKGROUND`. Type and parameter hints map to
+`IclsInlayHint` with foreground `#727782` and no background, avoiding Coc's
+default SignColumn background.
+
+`semantic-coc` is an external runtime integration. It does not install or
+configure Coc, clangd, or Basedpyright automatically, and it restores the
+previous highlight state when disabled or when another colorscheme is loaded.
 
 Basedpyright exposes type-aware semantic groups through Coc's generic
 `languageserver` interface. Declarations, definitions, class members,
