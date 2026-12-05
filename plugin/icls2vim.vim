@@ -29,3 +29,5 @@ augroup ICls2VimIntegrations
   autocmd!
   autocmd ColorScheme * call icls2vim#integration#sync_if_needed()
 augroup END
+
+call icls2vim#integration#sync_if_needed()

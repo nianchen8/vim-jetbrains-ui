@@ -1062,6 +1062,58 @@ class VimCommandTests(unittest.TestCase):
             self.assertTrue(rows["restored"])
             self.assertEqual(["external-coc"], rows["coc_config"])
 
+    def test_external_integration_syncs_when_theme_precedes_plugin_load(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            result = root / "startup-order.json"
+            script = root / "startup-order.vim"
+            script.write_text(
+                "\n".join(
+                    [
+                        "set nocompatible",
+                        f"set runtimepath^={REPO_ROOT}",
+                        "syntax on",
+                        "let g:icls2vim_profiles = ['semantic-coc']",
+                        "colorscheme islands-dark",
+                        "runtime plugin/icls2vim.vim",
+                        "let g:rows = {",
+                        "      \\ 'status': icls2vim#integration#status(),",
+                        "      \\ 'inlay': hlget('CocInlayHint'),",
+                        "      \\ 'type': hlget('CocInlayHintType'),",
+                        "      \\ }",
+                        f"call writefile([json_encode(g:rows)], "
+                        f"{json.dumps(str(result))})",
+                        "qa!",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [
+                    str(shutil.which("vim")),
+                    "-Nu",
+                    "NONE",
+                    "-i",
+                    "NONE",
+                    "-n",
+                    "-X",
+                    "-es",
+                    "-S",
+                    str(script),
+                ],
+                check=True,
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+
+            rows = json.loads(result.read_text(encoding="utf-8"))
+            self.assertEqual(["semantic-coc"], rows["status"]["active"])
+            self.assertEqual("IclsInlayHint", rows["inlay"][0]["linksto"])
+            self.assertEqual("IclsInlayHint", rows["type"][0]["linksto"])
+
     def test_external_integration_detaches_when_theme_changes(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

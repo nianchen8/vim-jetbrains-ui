@@ -19,6 +19,11 @@
   `INLAY_TEXT_WITHOUT_BACKGROUND`.
 - Repository working agreement in `AGENTS.md`.
 
+### Fixed
+
+- Runtime integrations now reconcile the active colorscheme when the plugin
+  is loaded after the theme during startup.
+
 ### Verified
 
 - Opt-in and restore behavior covered by real Vim tests.

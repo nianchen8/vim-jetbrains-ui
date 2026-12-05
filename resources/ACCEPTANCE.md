@@ -45,6 +45,7 @@
 | External theme isolation | third-party links absent from generated theme | no `Coc*` or external C/C++ links | pass |
 | Runtime opt-in | enable `semantic-coc` for the active theme | mappings applied | pass |
 | Runtime detach | disable profile or switch theme | previous groups restored | pass |
+| Startup order | colorscheme loads before plugin initialization | mappings applied | pass |
 | Coc inlay hint | type and parameter hints | `#727782` foreground, no background | pass |
 
 ## Conversion command
