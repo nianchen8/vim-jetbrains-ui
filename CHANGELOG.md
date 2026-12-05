@@ -23,6 +23,8 @@
 
 - Runtime integrations now reconcile the active colorscheme when the plugin
   is loaded after the theme during startup.
+- Re-sourcing the active theme reapplies owned runtime mappings without
+  duplicating saved-highlight reference counts.
 
 ### Verified
 

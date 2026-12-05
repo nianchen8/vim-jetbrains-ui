@@ -71,10 +71,7 @@ function! s:release_group(group) abort
 endfunction
 
 function! s:apply_profile(name) abort
-  if has_key(s:active_profiles, a:name)
-    return
-  endif
-
+  let l:new_profile = !has_key(s:active_profiles, a:name)
   let l:catalog = s:mapping_catalog()
   let l:profile = get(get(l:catalog, 'profiles', {}), a:name, {})
   let l:applied = []
@@ -84,12 +81,16 @@ function! s:apply_profile(name) abort
     if empty(l:targets) || !hlexists(l:targets[0])
       continue
     endif
-    call s:retain_group(l:group)
+    if l:new_profile
+      call s:retain_group(l:group)
+    endif
     execute 'highlight! link ' . l:group . ' ' . l:targets[0]
     call add(l:applied, l:group)
   endfor
-  let s:active_profiles[a:name] = 1
-  let s:applied_groups[a:name] = l:applied
+  if l:new_profile
+    let s:active_profiles[a:name] = 1
+    let s:applied_groups[a:name] = l:applied
+  endif
 endfunction
 
 function! icls2vim#integration#detach(name) abort
