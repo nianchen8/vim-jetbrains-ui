@@ -273,6 +273,10 @@ maps declaration, definition, class-scope and function-scope modifier groups so
 specific combos take precedence over their base token types. The representative
 clangd and Basedpyright audit fixtures are kept under `tests/fixtures/`.
 
+Current coc.nvim releases combine all token modifiers into one group name,
+while older releases emitted only the first modifier. Both naming forms are
+kept in the profile so upgrades do not silently drop semantic distinctions.
+
 Inlay hints use `INLAY_TEXT_WITHOUT_BACKGROUND`. Type and parameter hints map to
 `IclsInlayHint` with foreground `#727782` and no background, avoiding Coc's
 default SignColumn background.

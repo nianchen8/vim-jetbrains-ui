@@ -279,4 +279,6 @@ Audit every `CocSem*` group emitted by real source files:
 ```
 
 The audit fails if an observed semantic highlight group has no
-`semantic-coc` profile mapping or if Coc emits no semantic groups at all.
+`semantic-coc` profile mapping or if Coc emits no semantic groups at all. The
+catalog accepts both legacy partial modifier names and combined modifier names
+emitted by current coc.nvim releases.

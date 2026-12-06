@@ -38,6 +38,7 @@ class SemanticCase:
     line: int
     column: int
     highlight: str
+    compatible_highlights: tuple[str, ...] = ()
 
 
 FIXTURES = {
@@ -237,6 +238,9 @@ SEMANTIC_CASES = (
         5,
         5,
         "CocSemTypeModFunctionDeclaration",
+        compatible_highlights=(
+            "CocSemTypeModFunctionDeclarationDefinitionGlobalScope",
+        ),
     ),
     SemanticCase(
         "coc.cpp.property",
@@ -269,6 +273,9 @@ SEMANTIC_CASES = (
         2,
         9,
         "CocSemTypeModMethodDeclaration",
+        compatible_highlights=(
+            "CocSemTypeModMethodDeclarationClassMember",
+        ),
     ),
     SemanticCase(
         "coc.python.function",
@@ -285,6 +292,9 @@ SEMANTIC_CASES = (
         2,
         30,
         "CocSemTypeModClassDefaultLibrary",
+        compatible_highlights=(
+            "CocSemTypeModClassDefaultLibraryBuiltin",
+        ),
     ),
     SemanticCase(
         "coc.python.call",
@@ -293,6 +303,9 @@ SEMANTIC_CASES = (
         10,
         1,
         "CocSemTypeModFunctionDefaultLibrary",
+        compatible_highlights=(
+            "CocSemTypeModFunctionDefaultLibraryBuiltin",
+        ),
     ),
 )
 
@@ -570,9 +583,11 @@ def semantic_failures(
                     failures.append(f"{filename}|provider missing|{provider}")
         for case in cases:
             highlights = rows.get(case.label, "").split(",")
-            if case.highlight not in highlights:
+            expected = (case.highlight, *case.compatible_highlights)
+            if not any(highlight in highlights for highlight in expected):
                 failures.append(
-                    f"{case.label}|expected|{case.highlight}|got|{','.join(highlights)}"
+                    f"{case.label}|expected|{' or '.join(expected)}"
+                    f"|got|{','.join(highlights)}"
                 )
     return failures
 

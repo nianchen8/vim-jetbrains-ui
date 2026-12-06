@@ -2,14 +2,14 @@
 
 ## Environment
 
-- Date: 2026-12-05
+- Date: 2026-12-06
 - Vim: 9.2, included patches 1-1178
 - Python: 3.14.10
 - uv: 0.13.8
 - Platform: Arch Linux
 - Node.js: 24.22.3 LTS
 - clangd: 23.1.5
-- coc.nvim: release branch `c275ff5`
+- coc.nvim: release branch `ca71918`
 - coc extensions: `coc-clangd` 0.33.0
 - Python language server: system Basedpyright 1.40.2
 - Active profiles: `vim-cpp-modern`, `python-enhanced`, `semantic-coc`
@@ -39,7 +39,7 @@
 | C++ semantics | class, function, property, call | Coc semantic tokens | pass |
 | Python semantics | class, method, function, call, annotation | Coc semantic tokens | pass |
 | C++ semantics | type parameters retain modifier color | Coc type-parameter groups | pass |
-| C++ semantic audit | 34 observed `CocSem*` groups | zero unmapped | pass |
+| C++ semantic audit | 37 observed `CocSem*` groups | zero unmapped | pass |
 | Python semantic audit | 23 observed `CocSem*` groups | zero unmapped | pass |
 | Basedpyright capabilities | completion, navigation, diagnostics and semantic providers | 15 providers | pass |
 | External theme isolation | third-party links absent from generated theme | no `Coc*` or external C/C++ links | pass |
@@ -47,6 +47,7 @@
 | Runtime detach | disable profile or switch theme | previous groups restored | pass |
 | Startup order | colorscheme loads before plugin initialization | mappings applied | pass |
 | Theme reload | re-source the active colorscheme | mappings remain applied | pass |
+| Coc modifier names | legacy partial and current combined names | both mapped | pass |
 | Coc inlay hint | type and parameter hints | `#727782` foreground, no background | pass |
 
 ## Conversion command

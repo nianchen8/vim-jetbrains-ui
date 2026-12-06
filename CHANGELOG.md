@@ -25,6 +25,8 @@
   is loaded after the theme during startup.
 - Re-sourcing the active theme reapplies owned runtime mappings without
   duplicating saved-highlight reference counts.
+- Coc semantic mappings now cover current combined modifier group names while
+  retaining compatibility with legacy partial modifier names.
 
 ### Verified
 
